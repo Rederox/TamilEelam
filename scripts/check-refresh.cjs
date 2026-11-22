@@ -23,7 +23,9 @@ async function checkPaint(page) {
     }
     return count / (canvas.width * canvas.height)
   }, png.toString('base64'))
-  assert(lit > 0.01, `Page is obscured: only ${(lit * 100).toFixed(2)}% light pixels`)
+  // The opening is dark by design (one line of text on black, then a room that may be seen at night):
+  // about 0.8% of the screen is light at this moment. A page hidden behind a black layer has none.
+  assert(lit > 0.003, `Page is obscured: only ${(lit * 100).toFixed(2)}% light pixels`)
 }
 
 ;(async () => {

@@ -69,7 +69,7 @@ export default function ChEtau() {
   }, [])
 
   return (
-    <section id="etau" ref={ordealRef} className="relative bg-gradient-to-b from-night via-[rgb(var(--ch-cold))] to-night">
+    <section id="etau" suppressHydrationWarning ref={ordealRef} className="relative bg-gradient-to-b from-night via-[rgb(var(--ch-cold))] to-night">
       {/* archive dust in a cold shaft of light: the air of a records room */}
       <Air kind="motes" intensity={0.7} warmth={0.12} />
       <div className="relative z-[2]">
@@ -83,7 +83,7 @@ export default function ChEtau() {
         </div>
         <div ref={ref as React.RefObject<HTMLDivElement>} className="relative z-[2]">
           <ChBody>
-          <div className="grid max-w-[1200px] items-start gap-12 lg:grid-cols-[0.75fr_1.35fr] lg:gap-20">
+          <div className="mx-auto grid max-w-[1200px] items-start gap-12 lg:grid-cols-[0.75fr_1.35fr] lg:gap-20">
             <div className="lg:sticky lg:top-32">
               <p className={`stagger reveal ${styles.thought} lang-title max-w-[14ch] font-display text-[clamp(30px,3.5vw,46px)] font-light leading-[1.2] text-bone`}>
                 {thought.map((word, i) => (

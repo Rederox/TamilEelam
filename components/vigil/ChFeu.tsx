@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useLang } from '@/context/LanguageContext'
 import { events } from '@/data/events'
@@ -18,9 +19,22 @@ import FeuShelves from './FeuShelves'
 import { GlPyre } from './gl/lazy'
 
 /** A subtle heat shimmer over the lost-book count. */
-function FireFilters({ still }: { still: boolean }) {
+function FireFilters({ still, over }: { still: boolean; over: React.RefObject<HTMLElement> }) {
+  const svg = useRef<SVGSVGElement>(null)
+  // An SVG animation has its own clock, and it never stops for being off screen: this one kept the whole
+  // page drawing sixty frames a second from the first chapter to the last. It runs while the figure is in view.
+  useEffect(() => {
+    const clock = svg.current, figure = over.current
+    if (!clock || !figure || still) return
+    clock.pauseAnimations()
+    // a touch screen does not wear the haze (see the figure): its clock stays stopped
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) clock.unpauseAnimations(); else clock.pauseAnimations() })
+    observer.observe(figure)
+    return () => observer.disconnect()
+  }, [still, over])
   return (
-    <svg aria-hidden="true" focusable="false" className="absolute h-0 w-0 overflow-hidden">
+    <svg ref={svg} aria-hidden="true" focusable="false" className="absolute h-0 w-0 overflow-hidden">
       <defs>
         {/* hot air over the number: the figure wavers the way a wall does over a fire */}
         <filter id="heat-haze" x="-10%" y="-20%" width="120%" height="140%" colorInterpolationFilters="sRGB">
@@ -79,17 +93,18 @@ export default function ChFeu() {
   // the ambient sound listens for this: the fire is heard only from here
   const fireRef = usePresence<HTMLElement>('fire', 1)
   const pogroms = events[5] // 1958, 1977, 1981
+  const figure = useRef<HTMLParagraphElement>(null)
 
   return (
     <section
-      id="feu"
+      id="feu" suppressHydrationWarning
       ref={(el) => {
         ordealRef.current = el
         fireRef.current = el
       }}
       className="relative bg-night bg-[radial-gradient(110%_80%_at_50%_108%,rgb(var(--c-blood)/0.38),rgb(var(--c-ember)/0.08)_55%,transparent_75%)]"
     >
-      <FireFilters still={still} />
+      <FireFilters still={still} over={figure} />
       {/* the air over the burning library, pinned under the reader for the
           length of the chapter: the bed of coals along the ground, the
           leaves of the books torn loose and burning as they rise, the ash
@@ -120,8 +135,10 @@ export default function ChFeu() {
 
               <div className="mt-14 grid items-center gap-5 border-t border-bone/20 pt-8 sm:mt-20 sm:grid-cols-[auto_1fr] sm:gap-10 lg:gap-16">
                 <p
-                  className="reveal fig-n whitespace-nowrap font-display text-[clamp(76px,12vw,168px)] font-light leading-none tracking-[-0.045em] text-ember tabular-nums"
-                  style={still ? undefined : { filter: 'url(#heat-haze)' }}
+                  ref={figure}
+                  /* the haze only under a mouse: a displaced filter is drawn again on the processor
+                     at every frame, and a phone held in the hand pays for it in heat */
+                  className={`reveal fig-n whitespace-nowrap font-display text-[clamp(76px,12vw,168px)] font-light leading-none tracking-[-0.045em] text-ember tabular-nums ${still ? '' : '[@media(pointer:fine)]:[filter:url(#heat-haze)]'}`}
                 >
                   {(97000).toLocaleString(locale)}
                 </p>

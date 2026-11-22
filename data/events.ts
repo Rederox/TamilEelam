@@ -31,7 +31,7 @@ export const events: TimelineEvent[] = [
     }
   },
   {
-    "year": "XIIIᵉ s. — 1619",
+    "year": "XIIIe s. — 1619",
     "cat": "origins",
     "title": {
       "fr": "Le royaume de Jaffna",
@@ -44,7 +44,7 @@ export const events: TimelineEvent[] = [
       "ta": "இடைக்காலத்தில் நல்லூரை மையமாகக் கொண்டு வடக்கில் ஒரு தமிழ் இராச்சியம் வளர்ந்தது. 1619 போர்த்துக்கேய வெற்றி அதன் சுதந்திரத்தை முடிவுக்குக் கொண்டுவந்தது."
     },
     "detail": {
-      "fr": "Le royaume de Jaffna, associé à la dynastie des Aryacakravarti, s’affirme à partir du XIIIᵉ siècle. Nallur en est le centre royal. Son histoire, ses monnaies et ses institutions témoignent d’un pouvoir tamoul distinct, dont les limites et l’influence ont varié. La conquête de 1619 ouvre une nouvelle période de domination européenne.",
+      "fr": "Le royaume de Jaffna, associé à la dynastie des Aryacakravarti, s’affirme à partir du XIIIe siècle. Nallur en est le centre royal. Son histoire, ses monnaies et ses institutions témoignent d’un pouvoir tamoul distinct, dont les limites et l’influence ont varié. La conquête de 1619 ouvre une nouvelle période de domination européenne.",
       "en": "The kingdom of Jaffna, associated with the Aryacakravarti dynasty, emerged from the thirteenth century. Nallur was its royal centre. Its history, coins and institutions attest to a distinct Tamil polity, whose boundaries and influence changed over time. The conquest of 1619 opened a new period of European rule.",
       "ta": "ஆரியச்சக்கரவர்த்தி வம்சத்துடன் தொடர்புடைய யாழ்ப்பாண இராச்சியம் பதின்மூன்றாம் நூற்றாண்டிலிருந்து வளர்ந்தது. நல்லூர் அதன் அரச மையமாக இருந்தது. அதன் நாணயங்களும் நிறுவனங்களும் தனித்த தமிழ் அரசியலைச் சுட்டுகின்றன. எல்லைகளும் செல்வாக்கும் காலத்துடன் மாறின. 1619 வெற்றி ஐரோப்பிய ஆட்சியின் புதிய காலத்தைத் தொடங்கியது."
     }
@@ -272,7 +272,7 @@ export const events: TimelineEvent[] = [
       "ta": "போர்த்துக்கேயர், ஒல்லாந்தர், பிரித்தானியர் அடுத்தடுத்து தீவில் தமது அதிகாரத்தை விரிவாக்கினர்."
     },
     "detail": {
-      "fr": "Les Portugais arrivent au début du XVIᵉ siècle et conquièrent Jaffna en 1619. Les Hollandais les remplacent dans les territoires côtiers au XVIIᵉ siècle. Les Britanniques prennent ces possessions en 1796, puis le royaume de Kandy en 1815. L’économie de plantation transforme l’île et entraîne l’arrivée de travailleurs depuis l’Inde. Ceylan devient indépendant le 4 février 1948.",
+      "fr": "Les Portugais arrivent au début du XVIe siècle et conquièrent Jaffna en 1619. Les Hollandais les remplacent dans les territoires côtiers au XVIIe siècle. Les Britanniques prennent ces possessions en 1796, puis le royaume de Kandy en 1815. L’économie de plantation transforme l’île et entraîne l’arrivée de travailleurs depuis l’Inde. Ceylan devient indépendant le 4 février 1948.",
       "en": "The Portuguese arrived in the early sixteenth century and conquered Jaffna in 1619. The Dutch replaced them in coastal territories in the seventeenth century. The British took those possessions in 1796 and the kingdom of Kandy in 1815. The plantation economy transformed the island and brought workers from India. Ceylon became independent on 4 February 1948.",
       "ta": "பதினாறாம் நூற்றாண்டின் தொடக்கத்தில் வந்த போர்த்துக்கேயர் 1619-இல் யாழ்ப்பாணத்தைக் கைப்பற்றினர். பதினேழாம் நூற்றாண்டில் கடற்கரைப் பகுதிகளில் ஒல்லாந்தர் அவர்களை மாற்றினர். 1796-இல் பிரித்தானியர் அப்பகுதிகளையும் 1815-இல் கண்டியையும் கைப்பற்றினர். தோட்டப் பொருளாதாரம் தீவை மாற்றி இந்தியத் தொழிலாளர்களைக் கொண்டு வந்தது. 1948 பிப்ரவரி 4-இல் இலங்கை சுதந்திரம் பெற்றது."
     }

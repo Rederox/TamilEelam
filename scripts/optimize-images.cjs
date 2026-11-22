@@ -4,7 +4,6 @@ const path = require('node:path')
 
 async function main() {
   for (const [file, width] of [
-    ['images/prologue/empty-home-landscape.png', 1672],
     ['images/kanji-bowl-realistic.png', 640],
     // widths: twice the widest frame each picture is ever set in
     ['archive/jaffna-library-2003.jpg', 1100],

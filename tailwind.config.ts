@@ -25,7 +25,7 @@ const config: Config = {
         display: ['Fraunces', 'Noto Serif Tamil', 'serif'],
         body: ['Newsreader', 'Noto Serif Tamil', 'serif'],
         mono: ['JetBrains Mono', 'monospace'],
-        tamil: ['Noto Serif Tamil', 'serif'],
+        tamil: ['Noto Serif Tamil', 'Newsreader', 'serif'],
       },
       keyframes: {
         'flicker-outer': {

@@ -12,11 +12,27 @@ const nextConfig = {
   headers: async () => [{
     source: '/fonts/:file*',
     headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+  }, {
+    // pictures and sounds keep their names when they change: a returning reader has them for a day without asking,
+    // and for a month more while the browser checks behind their back
+    source: '/:dir(symbols|archive|images|audio)/:file*',
+    headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
   }],
 }
 
+const lang = require('./scripts/lang-loader.cjs')
+
 module.exports = (phase) => ({
   ...nextConfig,
+  // the page's script carries one language of /data, not three (scripts/lang-loader.cjs, data/lang.ts)
+  webpack: (config) => {
+    config.module.rules.push({
+      test: new RegExp(`[\\\\/]data[\\\\/](${lang.FILES.join('|')})\\.ts$`),
+      enforce: 'pre',
+      use: [{ loader: require.resolve('./scripts/lang-loader.cjs') }],
+    })
+    return config
+  },
   // Concurrent previews must not overwrite one another's JS chunks/manifests.
   // Next sets PORT to the actual listening port before loading this config.
   distDir: phase === 'phase-development-server'

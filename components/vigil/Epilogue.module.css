@@ -97,9 +97,17 @@
    was scrolled to is never an invisible one */
 .credit:global(.reveal):focus-within { opacity: 1; transform: none; }
 
+/* under a thumb, a credit and its licence are each a target of 44 px */
+@media (pointer: coarse) {
+  .sound { row-gap: 0; }
+  .sound li { padding-block: 12px; }
+  .sound a { padding-block: 16px; }
+  .sound a + a { padding-inline: 12px; margin-inline: -12px; }
+}
+
 /* the last frame holds the whole screen: when the page can go no further,
    there is one line and the way back, and nothing else in view */
-.last { min-height: 100svh; }
+.last { min-height: 52svh; }
 
 @media print {
   .last { min-height: 0; padding-block: 24px; }

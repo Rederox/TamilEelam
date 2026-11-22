@@ -6,7 +6,7 @@
     "optimize:images": "node scripts/optimize-images.cjs",
     "fetch:fonts": "node scripts/fetch-fonts.cjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-languages.cjs && next build",
     "start": "next start",
     "lint": "next lint"
   },

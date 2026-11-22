@@ -17,6 +17,8 @@ const CRACK_LENGTHS = [17, 9, 15, 8, 13, 6, 16, 10]
 // which of those directions also throw a spark, and which drop a chip
 const SPARK_AT = [0, 2, 4, 5, 7]
 const DEBRIS_AT = [1, 3, 4, 6]
+// Node and Safari do not round trigonometry alike: two decimals, so the server's markup is the browser's
+const px = (n: number) => Math.round(n * 100) / 100
 
 export default function BulletHole({
   x,
@@ -59,8 +61,8 @@ export default function BulletHole({
                   key={i}
                   x1="20"
                   y1="20"
-                  x2={20 + Math.cos(rad) * len}
-                  y2={20 + Math.sin(rad) * len}
+                  x2={px(20 + Math.cos(rad) * len)}
+                  y2={px(20 + Math.sin(rad) * len)}
                 />
               )
             })}
@@ -80,8 +82,8 @@ export default function BulletHole({
             return (
               <circle
                 key={idx}
-                cx={20 + Math.cos(rad) * d}
-                cy={20 + Math.sin(rad) * d}
+                cx={px(20 + Math.cos(rad) * d)}
+                cy={px(20 + Math.sin(rad) * d)}
                 r={0.55 + (i % 2) * 0.35}
               />
             )
@@ -98,10 +100,10 @@ export default function BulletHole({
             return (
               <line
                 key={idx}
-                x1={20 + Math.cos(rad) * inner}
-                y1={20 + Math.sin(rad) * inner}
-                x2={20 + Math.cos(rad) * outer}
-                y2={20 + Math.sin(rad) * outer}
+                x1={px(20 + Math.cos(rad) * inner)}
+                y1={px(20 + Math.sin(rad) * inner)}
+                x2={px(20 + Math.cos(rad) * outer)}
+                y2={px(20 + Math.sin(rad) * outer)}
               />
             )
           })}

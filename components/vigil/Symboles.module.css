@@ -1,17 +1,10 @@
-/* The symbols: four presences met one at a time. Each has a screen to itself,
-   and the reader's scroll is what brings it about (ChSymboles.tsx writes the
-   gesture inline on the one or two elements that move). Nothing here hides
-   anything: the served page is the rest state, every picture whole. */
+/* The symbols: two presences, the flag and the flower, one under the other. The reader's scroll is what
+   brings each about (ChSymboles.tsx writes the gesture inline on the one or two elements that move).
+   Nothing here hides anything: the served page is the rest state, every picture whole. */
 
 .moment {
   align-content: center;
-  min-height: 100svh;
-  padding-block: 10svh;
-}
-@media (min-width: 1024px) {
-  /* beside each other the pair is shorter than the screen: a little more
-     room, so that the next one is not yet in view while this one is held */
-  .moment { min-height: 115svh; }
+  padding-block: clamp(2.5rem, 7svh, 5rem);
 }
 
 /* the word first, the way a parent says it before the thing is in sight */
@@ -25,14 +18,10 @@
 
 .scene { position: relative; }
 
-/* the flag, once the reader has drawn it out: the faintest movement of air,
-   never a flap. Only while it is on screen, and never at rest (the attribute
-   is not set in reduced motion or quiet reading). */
-.scene[data-near] .air[data-out] { animation: air 9s ease-in-out infinite; }
-@keyframes air {
-  0%, 100% { transform: none; }
-  50% { transform: skewY(0.35deg) scaleY(1.004); }
-}
+/* the flag is cloth (gl/GlFlag draws it, moved by the air, over the picture):
+   the flat picture steps aside only once the cloth is on screen. Not hidden
+   from a screen reader: its alt is still the flag's name. */
+.cloth[data-cloth] img { opacity: 0; }
 
 /* the flower: the warmth its petals give off, behind the frame, where the
    embers rise. Same box as the embers so that one opacity brings both. */

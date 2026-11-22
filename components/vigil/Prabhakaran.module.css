@@ -112,6 +112,10 @@
 .entry { transition: opacity 1.2s var(--e-vigil); }
 .stop[data-reached='false'] .entry { opacity: 0.45; }
 
+/* in Tamil the name is two long words: set so that neither is cut in two,
+   in the narrow column of a desk as on a phone */
+:global(html[lang='ta']) .name { font-size: clamp(26px, 2.6vw, 40px); }
+
 /* on paper the gutter would only be an unexplained indent */
 @media print {
   .track { padding-left: 0; }

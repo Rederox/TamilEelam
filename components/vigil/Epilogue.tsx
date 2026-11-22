@@ -20,11 +20,19 @@ type Phase = 'unlit' | 'held' | 'lit' | 'kept'
 const HOLD = 1000
 
 // Epilogue — the flame is passed to the visitor.
-export default function Epilogue() {
+export default function Epilogue({ children }: { children?: React.ReactNode }) {
   const { lang, t } = useLang()
   const v = vigil[lang]
   const still = useReducedMotion()
   const [phase, setPhase] = useState<Phase>('unlit')
+  // the roll of sources is folded; a reader who asks for the sources, from anywhere on the page, finds it open
+  const [rolled, setRolled] = useState(false)
+  useEffect(() => {
+    const ask = (e: Event) => { if ((e.target as Element | null)?.closest?.('a[href="#sources"]')) setRolled(true) }
+    document.addEventListener('click', ask)
+    if (location.hash === '#sources') setRolled(true)
+    return () => document.removeEventListener('click', ask)
+  }, [])
   const lit = phase !== 'unlit'
   const burning = phase === 'lit' || phase === 'kept'
   // the ambient sound listens for this: the lamp's own flame, heard once it is lit
@@ -38,8 +46,12 @@ export default function Epilogue() {
   const hold = useRef<ReturnType<typeof setTimeout>>()
   // the lamp has come up into the screen: the room may settle around it
   const [near, setNear] = useState(false)
+  // a phone draws one full-screen layer fewer while the reader only reads:
+  // there the embers come with the gesture, for their burst, and not before
+  const [desk, setDesk] = useState(false)
 
   useEffect(() => {
+    setDesk(!window.matchMedia('(pointer: coarse)').matches)
     try {
       if (localStorage.getItem('vigil-flame') === '1') { acted.current = true; setPhase('kept') }
     } catch { /* Storage is optional. */ }
@@ -96,13 +108,13 @@ export default function Epilogue() {
   return (
     <>
       <section
-        id="epilogue"
+        id="epilogue" suppressHydrationWarning
         ref={lampRef}
         data-lamp={phase}
         data-near={near && !still}
         className={`${s.room} relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-night bg-[radial-gradient(90%_70%_at_50%_100%,rgb(var(--c-flame)/0.10),transparent_60%)] px-6 pb-16 pt-28 text-center`}
       >
-        <GlEmbers density={55} intensity={0.6} fallbackDensity={12} burst={burst} burstAt={{ x: 0.5, y: 0.6 }} />
+        {(desk || phase === 'held' || phase === 'lit') && <GlEmbers density={55} intensity={0.6} fallbackDensity={12} burst={burst} burstAt={{ x: 0.5, y: 0.6 }} />}
 
         {/* A symbolic field of flames accompanies this personal gesture */}
         <GlFlameField lit={burning} />
@@ -135,13 +147,16 @@ export default function Epilogue() {
           )}
         </div>
 
-        <div className={`${s.motto} relative z-[2] font-tamil text-[clamp(20px,3vw,30px)] font-semibold text-ember`}>{t('ft-motto')}</div>
+        <div className={`${s.motto} relative z-[2] text-balance font-tamil text-[clamp(20px,3vw,30px)] font-semibold text-ember`}>{t('ft-motto')}</div>
       </section>
+
+      {/* after the story, before the credits: the landmarks (Reperes) */}
+      {children}
 
       {/* The end credits, and this film's credits are its proof. A roll in
           form only: it never moves by itself, the reader passes the names at
           their own pace, and every one of them is a link. */}
-      <footer id="sources" ref={creditsRef} className="relative border-t border-bone/15 bg-night-2 px-6 pt-24 text-center sm:px-[9vw]">
+      <footer id="sources" suppressHydrationWarning ref={creditsRef} className="relative border-t border-bone/15 bg-night-2 px-6 pt-24 text-center sm:px-[9vw]">
         <div className="mx-auto max-w-[1040px]">
           {/* the opening card: what this is, and what it does not claim */}
           <div className="reveal">
@@ -152,7 +167,12 @@ export default function Epilogue() {
             <p>{researchCopy.method[lang]}</p>
             <p>{researchCopy.qualification[lang]}</p>
           </div>
-          <ul className="mt-16 md:mt-24">
+          <details className="source-notes mt-14 border-y border-bone/15 text-left md:mt-20" open={rolled} onToggle={(e) => setRolled(e.currentTarget.open)}>
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ash hover:text-bone">
+              <span>{researchCopy.credits[lang]} <span className="ml-3 text-gold">{Object.keys(sources).length}</span></span>
+              <span className="disclosure-mark text-xl" aria-hidden="true">+</span>
+            </summary>
+          <ul className="pb-8 pt-6 text-center">
             {Object.entries(sources).map(([id, source], index) => (
               <li key={id} className={`reveal ${s.credit}`}>
                 <a href={source.href} target="_blank" rel="noopener noreferrer" className="group block min-h-[44px] py-3 md:grid md:grid-cols-2 md:items-baseline md:gap-x-10 md:py-2.5">
@@ -165,11 +185,12 @@ export default function Epilogue() {
               </li>
             ))}
           </ul>
+          </details>
           <p className="reveal mt-10 font-mono text-[10px] text-ash">{researchCopy.reviewed[lang]}</p>
           {/* the ambient sound is made of other people's field recordings: say whose */}
           <div className="reveal mt-20 md:mt-28">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">{soundCreditsLabel[lang]}</p>
-            <ul className="mt-5 grid gap-y-2.5 text-[13px] leading-relaxed text-ash">
+            <ul className={`${s.sound} mt-5 grid gap-y-2.5 text-[13px] leading-relaxed text-ash`}>
               {soundCredits.map((credit) => (
                 <li key={credit.file}>
                   <a href={credit.href} target="_blank" rel="noopener noreferrer" className="hover:text-flame">{credit.what[lang]} — {credit.author}</a>

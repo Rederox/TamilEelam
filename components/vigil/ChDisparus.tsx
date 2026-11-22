@@ -60,7 +60,7 @@ const DUST: [number, number, number, number][] = [
 
 /** One frame as the light sees it: where it hangs, and the parts that answer. */
 type Hung = { x: number; y: number; d: number; hang: number; shadow: HTMLElement; frame: HTMLElement; glass: HTMLElement; sheen: HTMLElement }
-type Wall = { width: number; k: number; reach: number; cast: number; light: HTMLElement; frames: Hung[] }
+type Wall = { width: number; k: number; reach: number; cast: number; edge: number; dust?: boolean; light: HTMLElement; frames: Hung[] }
 
 const clamp = (n: number, lo: number, hi: number) => (n < lo ? lo : n > hi ? hi : n)
 const px = (n: number) => `${n.toFixed(1)}px`
@@ -68,12 +68,15 @@ const px = (n: number) => `${n.toFixed(1)}px`
 /** The wall as it is hung at this width, read back from the CSS that hangs it. */
 function readWall(room: HTMLElement): Wall {
   const read = (el: Element, name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name))
+  const light = room.querySelector<HTMLElement>(`.${styles.light}`)!
   return {
     width: window.innerWidth,
     k: read(room, '--k'),
     reach: read(room, '--reach'),
     cast: read(room, '--throw'),
-    light: room.querySelector<HTMLElement>(`.${styles.light}`)!,
+    // from the middle of the wall to the edge of the room, in widths of the wall
+    edge: room.clientWidth / (2 * light.offsetWidth || 1),
+    light,
     frames: Array.from(room.querySelectorAll<HTMLElement>(`.${styles.cell}`))
       .filter((cell) => cell.offsetParent) // a phone leaves the last eight off the wall
       .map((cell) => {
@@ -97,6 +100,10 @@ function paint(wall: Wall, p: number) {
   const light = -0.5 + 2 * clamp((p - 0.29) / 0.34, 0, 1)
   const walk = p - 0.5
   wall.light.style.transform = `translate3d(${((light - 0.5) * 100).toFixed(2)}%,0,0) skewX(-12deg)`
+  // the dust rides the middle of the light (0.09 either side, 0.05 more for the slant):
+  // once that has left the room, it is not animated unseen
+  const dust = Math.abs(light - 0.5) < wall.edge + 0.15
+  if (dust !== wall.dust) wall.light.toggleAttribute('data-gone', !(wall.dust = dust))
   for (const f of wall.frames) {
     const dx = f.x - light + wall.k * (f.y - 0.5)
     const lit = clamp(1 - Math.abs(dx) / wall.reach, 0, 1)
@@ -199,8 +206,8 @@ export default function ChDisparus() {
             <div className={styles.words}>
               <p className="font-display text-2xl italic leading-relaxed text-bone">{t('t2-quote')}</p>
               <p className="mt-4 font-mono text-[9px] uppercase tracking-wide text-ash">{t('t2-author')} · {t('t2-role')}</p>
-              <p className="mt-6 max-w-[56ch] text-[15px] leading-[1.75] text-bone-dim">{v.disparusVigil}</p>
-              <p className="mt-4 max-w-[56ch] text-[15px] leading-[1.75] text-bone-dim">{disappeared.detail[lang]}</p>
+              <p className="mt-6 max-w-[56ch] text-[16.5px] leading-[1.8] text-bone-dim">{v.disparusVigil}</p>
+              <p className="mt-4 max-w-[56ch] text-[16.5px] leading-[1.8] text-bone-dim">{disappeared.detail[lang]}</p>
             </div>
           </div>
         </ChBody>

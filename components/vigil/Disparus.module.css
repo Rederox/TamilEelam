@@ -117,6 +117,11 @@
   animation-play-state: running;
 }
 
+/* written by paint(): the light is off the wall and out of the room */
+.room .light[data-gone] i {
+  animation-play-state: paused;
+}
+
 @keyframes settle {
   from { transform: translate3d(0, -15%, 0); opacity: 0; }
   12% { opacity: 1; }
@@ -366,7 +371,7 @@
    stretch of page. */
 @media (min-height: 560px) {
   .room[data-live] {
-    height: 250svh;
+    height: 185svh;
   }
 
   .room[data-live] .stage {

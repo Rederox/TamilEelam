@@ -12,7 +12,7 @@ import Air from './Air'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
 import { ChBody, Prose } from './blocks'
-import KarthigaiFlower from './KarthigaiFlower'
+import KarthigaiFlower, { KarthigaiSetting } from './KarthigaiFlower'
 import LandMemory from './LandMemory'
 import styles from './LandHistory.module.css'
 
@@ -47,7 +47,7 @@ export default function ChTerre() {
 
   return (
     <section
-      id="terre"
+      id="terre" suppressHydrationWarning
       ref={landRef}
       /* the sound entrance in the prologue moves the keyboard here */
       tabIndex={-1}
@@ -65,6 +65,8 @@ export default function ChTerre() {
           <div className="mx-auto grid max-w-[1200px] items-start gap-12 border-t border-gold/20 pt-10 sm:pt-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-[7vw]" data-land-history>
             <header className={`reveal ${styles.intro}`}>
               <div className={styles.plant}>
+                {/* where it grows: the thicket behind, the branch it holds, the grass at its foot */}
+                <KarthigaiSetting className={styles.setting} />
                 <KarthigaiFlower size={320} />
               </div>
               <div className={styles.copy}>

@@ -312,6 +312,8 @@ export default function GlSmoke({ alpha = 0.85 }: { alpha?: number }) {
       return {
         scene,
         camera,
+        // smoke has no edge to keep sharp: on a dense wide screen it is drawn at a lower density (measured: this layer alone halved the frame rate there)
+        maxDpr: isSmallScreen() ? 1 : 1.25,
         update: (t) => {
           mat.uniforms.uTime.value = t
         },

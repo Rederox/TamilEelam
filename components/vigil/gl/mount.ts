@@ -10,22 +10,38 @@ export interface GLBuild {
    * is then skipped entirely. The page-wide layers spend most of the vigil
    * with an empty scene, and clearing a full-viewport buffer for nothing is
    * the single most wasteful thing they can do.
+   * Return 'rest' when this frame is worth drawing but the next one would be
+   * the same: it is drawn, and the loop sleeps until the reader scrolls (a
+   * still picture is redrawn a few times a second, so a buffer the browser
+   * dropped comes back by itself).
    */
-  update?: (t: number, dt: number) => boolean | void
+  update?: (t: number, dt: number) => boolean | 'rest' | void
+  /** a small canvas that shows a picture may ask for more pixels than a constrained device is otherwise given */
+  maxDpr?: number
   resize?: (w: number, h: number, dpr: number) => void
   /** normalized pointer, -1..1 on both axes */
   pointer?: (x: number, y: number) => void
   dispose?: () => void
 }
 
-export type GLBuilder = (three: typeof THREE, canvas: HTMLCanvasElement) => GLBuild
+/** three.js as the scenes are given it: the part of it listed in ./three.ts */
+export type Three = typeof import('./three')
+
+export type GLBuilder = (three: Three, canvas: HTMLCanvasElement) => GLBuild
 
 /**
  * Shared lifecycle for the vigil's WebGL layer: lazy three.js load (own chunk),
  * DPR cap, pause when offscreen or tab hidden, resize, pointer, full disposal.
  * Calls onFail when WebGL cannot start so the caller can keep its 2D fallback.
  */
-export function mountGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: () => void): () => void {
+export type GLOptions = {
+  /** a small canvas of hard-edged things (a box, not smoke) is worth the multisampling */
+  antialias?: boolean
+  /** real cast shadows (three's shadow maps), for the scenes lit by three's own lights */
+  shadows?: boolean
+}
+
+export function mountGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: () => void, options: GLOptions = {}): () => void {
   // Allocate contexts only near the viewport, after the opening is readable.
   // The inner lifecycle pauses rendering again when the chapter leaves view.
   let near = false
@@ -33,7 +49,7 @@ export function mountGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
   const sync = () => {
     const wanted = near && !document.hidden && !prefersReducedMotion()
       && document.documentElement.dataset.loading !== 'true'
-    if (wanted && !unmount) unmount = mountVisibleGL(canvas, build, onFail)
+    if (wanted && !unmount) unmount = mountVisibleGL(canvas, build, onFail, options)
   }
   const observer = new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting
@@ -52,14 +68,14 @@ export function mountGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
   }
 }
 
-function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: () => void): () => void {
+function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail: (() => void) | undefined, options: GLOptions): () => void {
   let disposed = false
   let teardown: (() => void) | null = null
 
   ;(async () => {
-    let three: typeof THREE
+    let three: Three
     try {
-      three = await import('three')
+      three = await import('./three')
     } catch {
       if (!disposed) onFail?.()
       return
@@ -68,12 +84,13 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
 
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new three.WebGLRenderer({ canvas, alpha: true, antialias: false,
+      renderer = new three.WebGLRenderer({ canvas, alpha: true, antialias: options.antialias === true,
         powerPreference: isConstrainedDevice() ? 'low-power' : 'default' })
       // Empty layers can call clear() before their first render(). Initialize
       // the clear alpha explicitly: WebKit otherwise paints an opaque black
       // surface over the document until this layer has something to render.
       renderer.setClearColor(0x000000, 0)
+      if (options.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = three.VSMShadowMap }
     } catch {
       onFail?.()
       return
@@ -87,6 +104,14 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
     let running = false
     let visible = false
     let prev = -1
+    // The scene's shaders are compiled by the browser beside the page, not in front of it, and nothing is drawn
+    // until they are ready: a scene's first frame used to stop the scroll for as long as its programs took to link
+    // (measured: 0.3 to 0.7 s as the land, the ballot box and the shore came up the page).
+    let compiled = false
+    const ready = () => { compiled = true }
+    renderer.compileAsync(built.scene, built.camera).then(ready, ready)
+    // (a context lost while compiling never reports ready: draw anyway, as before)
+    const impatient = window.setTimeout(ready, 4000)
 
     const timer = new three.Timer()
 
@@ -97,7 +122,7 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
       // and texture dimensions, including on older mobile GPUs.
       return Math.min(
         window.devicePixelRatio || 1,
-        constrained ? 1 : 1.75,
+        built.maxDpr ?? (constrained ? 1 : 1.75),
         Math.sqrt((constrained ? 2_000_000 : 4_000_000) / (w * h)),
         Math.min(renderer.capabilities.maxTextureSize, 4096) / Math.max(w, h),
       )
@@ -127,10 +152,20 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
     }
 
     let cleared = false
+    // An empty layer does not ask for frames at all. The two page-wide layers are
+    // "visible" for the whole vigil and empty for most of it: polling them at 60 Hz
+    // kept the main thread, and a phone's processor, awake through every page of
+    // plain text. A scroll, or a quarter of a second, brings the loop back.
+    let nap = 0
+    const wake = () => {
+      if (!nap) return
+      clearTimeout(nap)
+      nap = 0
+      if (running) raf = requestAnimationFrame(frame)
+    }
     const frame = (now: number) => {
       if (!running) return
-      raf = requestAnimationFrame(frame)
-      if (now - lastFrame < frameInterval - 1) return
+      if (!compiled || now - lastFrame < frameInterval - 1) { raf = requestAnimationFrame(frame); return }
       lastFrame = now
       timer.update()
       const t = timer.getElapsed()
@@ -144,9 +179,12 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
           renderer.clear()
           cleared = true
         }
+        nap = window.setTimeout(wake, 250)
       } else {
         cleared = false
         renderer.render(built.scene, built.camera)
+        if (draw === 'rest') nap = window.setTimeout(wake, 250)
+        else raf = requestAnimationFrame(frame)
       }
     }
 
@@ -160,6 +198,8 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
         raf = requestAnimationFrame(frame)
       } else {
         cancelAnimationFrame(raf)
+        clearTimeout(nap)
+        nap = 0
       }
     }
 
@@ -176,6 +216,7 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
 
     const onVis = () => setRunning(wanted())
     document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('scroll', wake, { passive: true })
 
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
@@ -200,9 +241,11 @@ function mountVisibleGL(canvas: HTMLCanvasElement, build: GLBuilder, onFail?: ()
 
     teardown = () => {
       setRunning(false)
+      clearTimeout(impatient)
       io.disconnect()
       ro.disconnect()
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('scroll', wake)
       window.removeEventListener('pointermove', onPointer)
       canvas.removeEventListener('webglcontextlost', onLost)
       canvas.removeEventListener('webglcontextrestored', onRestored)

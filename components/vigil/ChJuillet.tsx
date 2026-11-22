@@ -13,7 +13,6 @@ import { Caption, Prose, MemFigure } from './blocks'
 import { Spoken } from './Voice'
 import JuilletYear from './JuilletYear'
 import JuilletVeil from './JuilletVeil'
-import JuilletExil from './JuilletExil'
 import { GlJuillet, GlSmoke } from './gl/lazy'
 import NeighbourhoodTrees from './NeighbourhoodTrees'
 import styles from './Juillet.module.css'
@@ -35,7 +34,7 @@ export default function ChJuillet() {
 
   return (
     <section
-      id="juillet"
+      id="juillet" suppressHydrationWarning
       className={`relative bg-[rgb(var(--ch-ink))] ${styles.chapter}`}
       ref={(el) => {
         ordealRef.current = el
@@ -69,7 +68,6 @@ export default function ChJuillet() {
         </div>
       </div>
       <div className={`relative z-[2] mx-auto max-w-[1440px] px-6 pb-20 sm:px-[9vw] ${styles.content}`}>
-        <JuilletExil />
         <Spoken text={experience.julySub[lang]}className="mb-16 max-w-[32ch] border-l border-ember/40 py-2 pl-6 font-display text-[clamp(25px,2.8vw,38px)] italic leading-[1.35] text-bone-dim" />
         <h3 className="lang-title mb-8 font-display text-3xl font-light">{experience.war[lang]}</h3>
         <div className="grid gap-10 border-t border-bone/15 pt-8 lg:grid-cols-2 lg:gap-16">

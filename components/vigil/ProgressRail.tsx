@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLang } from '@/context/LanguageContext'
-import { chapters } from '@/data/narrative'
+import { chapters as every } from '@/data/narrative'
+
+// the story's chapters: the landmarks after the epilogue come under their own heading (Reperes)
+const chapters = every.filter((chapter) => !chapter.annex)
 import { useScrollProgress } from '@/hooks/useSceneProgress'
 import { cutTo } from './Letterbox'
 
@@ -17,6 +20,21 @@ export default function ProgressRail() {
   const progress = useScrollProgress()
   const [active, setActive] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  // On a phone the pill is put away while the reader goes down, so that it never lies over the line
+  // being read, and comes back as soon as they go up or stop near the top. Told to React only when
+  // the direction changes.
+  const [stowed, setStowed] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY, moved = y - last
+      if (Math.abs(moved) < 8) return
+      last = y
+      setStowed(moved > 0 && y > 200)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const overlayRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLButtonElement>(null)
 
@@ -167,10 +185,6 @@ export default function ProgressRail() {
             </button>
           ))}
         </div>
-        {/* the rail says how to walk it */}
-        <div className="pointer-events-none absolute bottom-8 left-0 font-mono text-[8px] uppercase leading-[1.6] tracking-[0.2em] text-ash-dim/70">
-          J<span className="mx-1 opacity-50">/</span>K
-        </div>
       </nav>
 
       {/* ——— mobile: top progress bar ——— */}
@@ -183,7 +197,7 @@ export default function ProgressRail() {
 
       {/* ——— mobile: chapter pill ——— */}
       {/* the prose sinks into the dark before it reaches the pill, instead of running under it */}
-      {activeChapter && <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-[84] h-28 bg-gradient-to-t from-night via-night/80 to-transparent lg:hidden" />}
+      {activeChapter && <div aria-hidden="true" className={`pointer-events-none fixed inset-x-0 bottom-0 z-[84] h-28 bg-gradient-to-t from-night via-night/80 to-transparent transition-opacity duration-300 lg:hidden ${stowed && !menuOpen ? 'opacity-0' : ''}`} />}
       {activeChapter && (
         <button
           ref={openerRef}
@@ -193,7 +207,7 @@ export default function ProgressRail() {
           aria-expanded={menuOpen}
           aria-label={`${t('ui-chapters')} — ${activeChapter.title[lang]}`}
           /* clear of the iPhone home indicator */
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[85] flex min-h-[44px] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 border border-bone/25 bg-night/80 px-4 py-2.5 backdrop-blur-md lg:hidden"
+          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[85] flex min-h-[44px] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 border border-bone/25 bg-night/80 px-4 py-2.5 backdrop-blur-md transition-transform duration-300 focus-visible:translate-y-0 motion-reduce:transition-none lg:hidden ${stowed && !menuOpen ? 'translate-y-[220%]' : ''}`}
         >
           <span className="font-display text-[15px] italic text-gold">{activeChapter.num}</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-dim">

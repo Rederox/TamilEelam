@@ -125,7 +125,7 @@ export default function ChPrabhakaran() {
               <div className="reveal border-l border-blood pl-6">
                 <Caption>{p.label[lang]}</Caption>
                 <p lang="ta" className="font-tamil text-xl leading-relaxed text-gold">வேலுப்பிள்ளை பிரபாகரன்</p>
-                <p className="lang-title mt-5 font-display text-[clamp(30px,4vw,48px)] font-light leading-[1.15]">{p.name[lang]}</p>
+                <p className={`lang-title ${scene.name} mt-5 font-display text-[clamp(30px,4vw,48px)] font-light leading-[1.15]`}>{p.name[lang]}</p>
                 <p className="mt-5 max-w-[32ch] text-sm leading-relaxed text-ash">{p.acronym[lang]}</p>
               </div>
             </div>

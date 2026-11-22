@@ -41,7 +41,7 @@ function halfWidth(u: number): number {
 }
 
 function buildPetal(
-  three: typeof import('three'),
+  three: import('./mount').Three,
   seed: number
 ): import('three').BufferGeometry {
   const pos: number[] = []

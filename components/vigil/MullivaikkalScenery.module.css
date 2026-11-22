@@ -1,176 +1,46 @@
 /* This chapter owns its scenery; keep it above the global atmosphere canvas. */
 .sequence { isolation: isolate; z-index: 2; }
-.seaFallback { position: absolute; inset: 0; background: linear-gradient(#192329 0%, #59605e 34%, #34484b 35%, #10282d 75%, #15282a); }
-.seaShade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--ch-void) / .05) 15%, rgb(var(--ch-void) / .35) 43%, rgb(var(--ch-void) / .9) 68%), linear-gradient(0deg, rgb(var(--ch-void) / .6), transparent 30%, transparent 80%, rgb(var(--ch-void) / .5)); }
-/* ————— Ten shots of one film —————
-   The camera stands on the strip of sand. One nearly still image per passage,
-   a dissolve between them; the sea behind is the only thing that never stops.
-   Everything is drawn in a 2:1 set whose top 30 % line is the water's edge.
-   The reader's scroll pushes the whole set toward the sea's horizon (34 %),
-   which is the one line that does not move: an inline scale, from the chapter. */
-.world {
-  position: absolute; inset: 0; transform-origin: var(--cx) 34%; will-change: transform;
-  --waterline: 56%; --cx: 26%; --set-w: min(44vw, 72svh);
-  --mv-ground: color-mix(in srgb, rgb(var(--ch-sand)) 5%, rgb(var(--ch-void)));
-  --mv-cloth: color-mix(in srgb, rgb(var(--ch-sand)) 24%, rgb(var(--ch-void)));
-  --mv-dark: rgb(var(--ch-void));
-  --mv-strand: color-mix(in srgb, rgb(var(--ch-sand)) 26%, rgb(var(--ch-void)));
-  --mv-strand-wet: color-mix(in srgb, rgb(var(--ch-sand)) 44%, rgb(var(--ch-void)));
-  --mv-light: 247 212 136;
-}
-/* On the sheet the sand is the pale thing and what stands on it is drawn in ink. */
-:global(html[data-theme="paper"]) .world {
-  --mv-ground: color-mix(in srgb, rgb(var(--ch-sand)) 9%, rgb(var(--ch-void)));
-  --mv-cloth: color-mix(in srgb, rgb(var(--ch-sand)) 34%, rgb(var(--ch-void)));
-  --mv-dark: color-mix(in srgb, rgb(var(--ch-clay-2)) 78%, rgb(var(--ch-void)));
-  --mv-strand: color-mix(in srgb, rgb(var(--ch-sand)) 14%, rgb(var(--ch-void)));
-  --mv-strand-wet: color-mix(in srgb, rgb(var(--ch-sand)) 4%, rgb(var(--ch-void)));
-  --mv-light: var(--c-flame);
-}
-.ground {
-  position: absolute; inset: var(--waterline) 0 0;
-  background:
-    linear-gradient(180deg, transparent, rgb(var(--ch-sand) / .09) 18px, rgb(var(--ch-sand) / .02) 45%, transparent 80%),
-    linear-gradient(180deg, transparent, var(--mv-ground) 12px);
-  transition: opacity 1.5s ease;
-}
-/* the wide shot is filmed from where there is no sand underfoot */
-.world[data-shot="0"] .ground { opacity: 0; }
-
-/* Every shot stays in the tree, in a box that never changes size; a shot change
-   is `data-on` moving from one to another. Off shots are `visibility: hidden`
-   (after their dissolve), so two are composited at most, and they hold still. */
-.shot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.5s ease-in, visibility 0s 1.5s; }
-.shot[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 1.5s ease-out, visibility 0s; }
-.world[data-cut="true"] .shot { transition: none; }
-.shot:not([data-on="true"]) * { animation-play-state: paused; }
-
-.set { position: absolute; left: calc(var(--cx) - var(--set-w) / 2); top: calc(var(--waterline) - var(--set-w) * .15); width: var(--set-w); aspect-ratio: 2 / 1; }
-.set svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.drift { animation: shotDrift 46s ease-in-out infinite alternate; }
-@keyframes shotDrift { from { transform: translate3d(5px, 0, 0); } to { transform: translate3d(-5px, 0, 0); } }
-
-/* 1 — the land closes in: the reader's own scroll narrows it */
-.strand { position: absolute; left: 0; top: 58%; width: 72%; height: 12%; overflow: visible; will-change: transform; transform: scaleY(.3); }
-.strandWet { stop-color: var(--mv-strand-wet); }
-.strandDry { stop-color: var(--mv-strand); }
-
-/* 2, 3 — the refuge, then the same camp with its fires out and a light from beyond the frame */
-.mouth { fill: var(--mv-dark); }
-.cloth { fill: var(--mv-cloth); }
-.stick { fill: none; stroke: var(--mv-dark); stroke-width: .9; }
-.fires, .underFire { position: absolute; inset: 0; transition: opacity 1.5s ease; }
-.world:not([data-shot="0"], [data-shot="1"]) .fires, .world:not([data-shot="2"]) .underFire { opacity: 0; }
-.world:not([data-shot="2"]) .underFire * { animation-play-state: paused; }
-.fire { position: absolute; width: 5%; aspect-ratio: 1; margin: -2.5% 0 0 -2.5%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--mv-light)) 0 5%, rgb(var(--mv-light) / .42) 11%, rgb(var(--mv-light) / .1) 34%, transparent 62%); animation: ember 3.8s ease-in-out var(--d, 0s) infinite alternate; }
-@keyframes ember { from { opacity: .6; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
-.lash { fill: rgb(var(--mv-light) / .5); animation: farFire 13s linear infinite; }
-.farGlow { position: absolute; left: 0; top: 12%; width: 40%; height: 36%; background: radial-gradient(ellipse 70% 50% at 0 60%, rgb(var(--mv-light) / .26), transparent 70%); animation: farFire 13s linear infinite; }
-/* Irregular, never faster than a breath: this is light on cloth, not a flash. */
-@keyframes farFire { 0%, 100% { opacity: .04; } 4% { opacity: .55; } 7% { opacity: .22; } 10% { opacity: .5; } 19% { opacity: .05; } 46% { opacity: .04; } 49% { opacity: .38; } 56% { opacity: .07; } 71% { opacity: .05; } 73% { opacity: .6; } 76% { opacity: .3; } 85% { opacity: .05; } }
-
-/* 4 — the lives: each further step of the reader lights one more, and it holds.
-   7 — the count: the same ones, and each step puts one out. It only ceases: a
-   short fade to the dark, nothing brighter first, nothing that falls. */
-.light { position: absolute; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; scale: var(--mv-light-scale, 1); background: radial-gradient(circle, rgb(var(--mv-light)) 0 6%, rgb(var(--mv-light) / .5) 12%, rgb(var(--mv-light) / .1) 36%, transparent 64%); transition: opacity 1.8s ease-out; }
-.light[data-lit="false"] { opacity: 0; transition: opacity .9s ease-in; }
-/* 10 — years later, from further back: the one that stayed, and the others faint */
-.farLights .light:not(:first-child) { opacity: .42; }
-.farLights .light[data-lit="false"] { opacity: 0; }
-/* 6 — the silence: nothing of ours moves */
-.world[data-shot="5"] * { animation-play-state: paused; }
-
-/* 5, 6 — the bowl; then the same bowl, cold */
-.bowlSpot { position: absolute; left: 29.3%; top: 0; width: 33.3%; }
-.warmth { position: absolute; left: -45%; right: -45%; top: 62%; height: 52%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--mv-light) / .2), rgb(var(--mv-light) / .07) 45%, transparent 70%); animation: warm 5.5s ease-in-out infinite alternate; }
-.contact { position: absolute; left: 8%; right: 8%; top: 82%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse, rgb(var(--ch-clay-2) / .85), transparent 68%); }
-@keyframes warm { from { opacity: .78; } to { opacity: 1; } }
-/* a cut, not a fade: the steam and the warmth are simply no longer there */
-.world[data-shot="5"] .warmth, .world[data-shot="6"] .warmth, .world[data-shot="5"] .bowlSpot svg, .world[data-shot="6"] .bowlSpot svg { visibility: hidden; }
-
-/* 8 — naming: the horizon, drawn once and held (GlSea's waterline rests at 34 %) */
-.horizon { position: absolute; left: 0; top: 34%; width: 58%; height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--ch-sand) / .7) 14%, rgb(var(--ch-sand) / .7) 62%, transparent); transform-origin: 0 50%; animation: drawLine 3.4s var(--e-draw) .5s both; }
-@keyframes drawLine { from { transform: scaleX(0); } }
-
-/* 9 — the trace */
-.prints { fill: rgb(var(--ch-sand) / .3); }
-.wash { position: absolute; left: 0; top: calc(var(--waterline) - 1%); width: 100%; height: 7%; background: linear-gradient(180deg, transparent, rgb(var(--c-bone) / .04) 30%, rgb(var(--c-bone) / .08) 84%, rgb(var(--c-bone) / .15) 95%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent 62%); will-change: transform, opacity; }
-
-/* 10 — remembrance: the bowl again, and one lamp */
-.bowlAgain { left: 25%; }
-.lampSpot { position: absolute; left: 56%; top: 25.5%; width: 19%; }
-.lampSpot svg { position: relative; height: auto; }
-.lampSpot .warmth { left: -80%; right: -80%; top: 58%; height: 60%; }
-.sceneCaption { position: absolute; top: 17%; left: 10%; width: 30%; display: flex; justify-content: space-between; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: rgb(var(--c-bone) / .7); }
-.controls { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; z-index: 2; pointer-events: none; }
-.navigation { position: absolute; left: 10%; bottom: 12%; width: 30%; pointer-events: auto; }
-.steps { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
-.step { display: flex; align-items: center; min-height: 44px; padding-block: 12px; }
-.step span { width: 100%; height: 2px; background: rgb(var(--c-bone) / .25); transition: background .4s ease, transform .4s ease; }
-.step[data-passed="true"] span { background: rgb(var(--ch-sand) / .65); }
-.step[aria-current="step"] span { background: rgb(var(--ch-sand)); transform: scaleY(2); }
-.step:hover span { transform: scaleY(3); }
-.step:active { transform: scale(.96); }
-.step:focus-visible { outline: 1px solid rgb(var(--ch-sand)); outline-offset: 2px; }
-.currentScene { display: flex; justify-content: space-between; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--c-bone) / .7); }
-.caption { animation: captionIn .8s ease both; text-align: right; }
-.mobileSelect { display: none; }
+/* what stands in until the scene is drawn, and without WebGL: the same night, roughly (anything brighter flashes when the picture arrives) */
+.seaFallback { position: absolute; inset: 0; background: linear-gradient(#090b0f 0%, #1b1f27 44%, #0d1015 45%, #15130f 58%, #0a0908); }
+.seaShade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--ch-void) / .05) 15%, rgb(var(--ch-void) / .35) 43%, rgb(var(--ch-void) / .66) 66%, rgb(var(--ch-void) / .74)), linear-gradient(0deg, rgb(var(--ch-void) / .6), transparent 30%, transparent 76%, rgb(var(--ch-void))); }
 .sequence :global(.mv-passage) { scroll-margin-top: 12vh; }
 .sequence :global(.mv-passage[data-active="true"]) > p:first-child { color: rgb(var(--ch-sand)); }
 .sequence[data-visible="false"] * { animation-play-state: paused !important; }
-@keyframes captionIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1023px) {
-  .sequence { --sea-height: 34svh; --sea-top: 76px; }
-  .sequence :global(.mv-scenery), .controls { top: var(--sea-top); height: var(--sea-height); margin-bottom: calc(-1 * var(--sea-height)); }
+  /* the film runs up behind the header and takes the top of the screen; the words pass under it */
+  .sequence { --sea-height: 44svh; --sea-top: 0px; }
+  .sequence :global(.mv-scenery) { top: var(--sea-top); height: var(--sea-height); margin-bottom: calc(-1 * var(--sea-height)); }
   .sequence :global(.mv-scenery) { z-index: 1; background: rgb(var(--ch-void)); }
-  .seaShade { background: linear-gradient(0deg, rgb(var(--ch-void) / .95), transparent 36%, transparent 85%, rgb(var(--ch-void) / .2)); }
+  .seaShade { background: linear-gradient(0deg, rgb(var(--ch-void)), rgb(var(--ch-void) / .7) 14%, transparent 44%, transparent 78%, rgb(var(--ch-void))); }
+  /* the words do not hit an edge: they go dark as they pass under the picture */
+  .sequence[data-quiet="false"]::before { content: ''; grid-area: 1 / 1; align-self: start; position: sticky; top: var(--sea-height); z-index: 1; height: 44px; margin-top: var(--sea-height); background: linear-gradient(rgb(var(--ch-void)), transparent); pointer-events: none; }
   /* on a phone the film is the band above the text: the set fills its width */
-  .world { --cx: 50%; --set-w: min(100vw, var(--sea-height) * 1.36); --mv-light-scale: 1.5; }
-  .strand { width: 118%; }
-  .sceneCaption { top: 18px; left: 22px; width: calc(100% - 44px); font-size: 9px; color: rgb(var(--c-bone-dim)); }
-  .navigation { left: 20px; bottom: 0; width: calc(100% - 40px); }
-  .steps, .currentScene { display: none; }
-  .mobileSelect { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; min-height: 48px; border-bottom: 1px solid rgb(var(--c-bone) / .2); color: rgb(var(--c-bone)); font-family: 'JetBrains Mono', monospace; font-size: 10px; }
-  .mobileSelect > span { color: rgb(var(--ch-sand)); }
-  .mobileSelect select { width: 100%; min-height: 48px; padding: 0 8px; color: inherit; background: transparent; border: 0; font: inherit; text-align: right; }
-  .mobileSelect select:focus-visible { outline: 1px solid rgb(var(--ch-sand)); outline-offset: -2px; }
-  .mobileSelect option { color: rgb(var(--c-bone)); background: rgb(var(--ch-void)); }
   .sequence :global(.mv-passages) { padding: calc(var(--sea-height) + 28px) 24px 0; background: rgb(var(--ch-void)); }
-  .sequence :global(.mv-passage) { min-height: 64svh; padding: 32px 0 88px; align-content: start; scroll-margin-top: calc(var(--sea-height) + var(--sea-top) + 24px); }
+  .sequence :global(.mv-passage) { min-height: 48svh; padding: 28px 0 56px; align-content: start; scroll-margin-top: calc(var(--sea-height) + var(--sea-top) + 24px); }
   .sequence :global(.mv-passage) h3 { font-size: clamp(23px, 6.3vw, 32px); line-height: 1.38; max-width: 30ch; }
+  /* the longest Tamil word of the ten passages is 13.6 em: at this size it is not cut on a 360 px screen */
+  :global(html[lang="ta"]) .sequence :global(.mv-passage) h3 { font-size: clamp(20px, 5.6vw, 28px); }
   .sequence :global(.mv-passage) > p:first-child { margin-bottom: 22px; font-size: 9px; letter-spacing: .12em; }
   .sequence :global(.mv-passage) > a { font-size: 9px; line-height: 1.7; }
   .sequence[data-quiet="true"] :global(.mv-passages) { padding-top: 0; }
 }
-.sequence[data-quiet="true"] .controls { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .world, .world *, .caption { animation: none !important; transition: none !important; }
-  .controls { display: none; }
   .sequence :global(.mv-passages) { padding-top: 0; }
 }
-:global(html[data-reading="quiet"]) .world * { animation: none !important; transition: none !important; }
-@media print { .controls { display: none; } .sequence :global(.mv-passages) { padding-top: 0; } }
+@media print { .sequence :global(.mv-passages) { padding-top: 0; } }
 @media (max-width: 1023px) {
-  /* Mask outgoing passages behind the transparent site header. */
-  .controls::before { content: ''; position: absolute; inset: calc(-1 * var(--sea-top)) 0 auto; height: var(--sea-top); background: rgb(var(--ch-void)); }
   .sequence[data-quiet="true"] :global(.mv-passage) { scroll-margin-top: 100px; }
 }
 @media (max-width: 1023px) and (max-height: 650px) {
-  .sequence { --sea-height: 27svh; }
+  .sequence { --sea-height: 36svh; }
   .sequence :global(.mv-passage) > div > svg { width: 72px; height: 60px; }
   .sequence :global(.mv-passage) { padding-top: 24px; }
 }
-:global(html[data-theme="paper"]) .sceneCaption { color: rgb(var(--c-bone)); }
 :global(html[data-theme="paper"]) .seaFallback { background: linear-gradient(#b4a58b, #d0bea0 34%, #968871 35%, #766c5c); }
 @media (max-width: 1023px) and (max-height: 450px) {
   .sequence :global(.mv-passage) > div:has(svg) { display: none; }
   .sequence :global(.mv-passage) h3 { font-size: 24px; }
 }
-/* A slow red tide surrounds the landscape; the editorial column stays clear. */
-.redVeil { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 5% 85%, rgb(108 18 25 / .32), transparent 62%), linear-gradient(0deg, rgb(91 15 22 / .25), transparent 46%); transition: opacity 3.2s ease; }
-.sequence[data-chapter-scene="2"] .redVeil { opacity: 1; }
-.sequence[data-chapter-scene="3"] .redVeil { opacity: .12; }
-.sequence[data-chapter-scene="2"] .step[aria-current="step"] span { background: rgb(var(--c-ember)); }
 /* One thought at a time, as a line is spoken over a film: the passage at reading
    height is there, the one leaving and the one coming are barely there. Dimmed,
    never hidden: the words stay in the page, and a link that takes the keyboard
@@ -179,26 +49,15 @@
 .sequence[data-quiet="false"][data-visible="true"] :global(.mv-passage) { opacity: .12; transition: opacity .7s ease; }
 .sequence[data-quiet="false"][data-visible="true"] :global(.mv-passage[data-active="true"]),
 .sequence[data-quiet="false"][data-visible="true"] :global(.mv-passage:focus-within) { opacity: 1; transition: opacity 1.3s ease .15s; }
+/* in the film the passages are not a list: no rule between them */
+.sequence[data-quiet="false"] :global(.mv-passage) { border-bottom-color: transparent; }
 /* The silence is a length of time: a beat and a half of nothing before it is said. */
 .sequence[data-quiet="false"][data-visible="true"] :global(.mv-passage[data-scene="5"][data-active="true"]:not(:focus-within)) { transition-delay: 1.5s; }
 @media (prefers-reduced-motion: reduce), print { .sequence :global(.mv-passage) { opacity: 1 !important; transition: none !important; } }
 :global(html[data-reading="quiet"]) .sequence :global(.mv-passage) { opacity: 1 !important; }
-.sequence :global(.mv-passage) > .continueLink { display: flex; align-items: center; gap: 16px; width: fit-content; max-width: 100%; min-height: 44px; margin-top: 32px; padding: 12px 0; font-family: 'JetBrains Mono', monospace; font-size: 9px; line-height: 1.6; letter-spacing: .08em; color: rgb(var(--c-bone) / .65); border-top: 1px solid rgb(var(--c-bone) / .15); }
-.continueLink > span:first-child { color: rgb(var(--ch-sand)); }
-.continueLink svg { flex-shrink: 0; transition: transform .35s ease; }
-.continueLink:hover svg { transform: translateY(3px); }
-.continueLink:focus-visible { outline: 1px solid rgb(var(--ch-sand)); outline-offset: 5px; }
-.sequence :global(.mv-passage) > .continueLink:hover { color: rgb(var(--c-bone)); }
-@media (max-width: 1023px) {
-  .redVeil { background: radial-gradient(ellipse at 30% 90%, rgb(108 18 25 / .26), transparent 70%); }
-  .sequence :global(.mv-passage) > .continueLink { gap: 12px; margin-top: 28px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .redVeil { display: none; }
   .sequence :global(.mv-passage) > * { animation: none !important; }
 }
-.sequence[data-quiet="true"] .redVeil { display: none; }
-.continueLink > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
 /* Clip paint at the track boundary without creating a sticky scroll container. */
 .sequence { overflow: clip; }
 .chapterEnd { position: relative; z-index: 3; padding-top: clamp(32px, 5vw, 64px); background: rgb(var(--ch-void)); }
@@ -241,6 +100,6 @@
 /* Overlap grid items instead of cancelling their height with negative margins.
    Sticky elements now retain their full margin box and stop at the track end. */
 .sequence { display: grid; grid-template-columns: minmax(0, 1fr); }
-.sequence :global(.mv-scenery), .controls, .sequence :global(.mv-passages) { grid-area: 1 / 1; margin-bottom: 0; }
-.sequence :global(.mv-scenery), .controls { align-self: start; }
+.sequence :global(.mv-scenery), .sequence :global(.mv-passages) { grid-area: 1 / 1; margin-bottom: 0; }
+.sequence :global(.mv-scenery) { align-self: start; }
 .sequence :global(.mv-passages) { width: 100%; min-width: 0; }

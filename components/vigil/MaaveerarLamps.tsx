@@ -153,7 +153,7 @@ export default function MaaveerarLamps() {
   return (
     <div ref={ref} className={s.track}>
       <figure className={s.stage}>
-        <figcaption className={`${s.label} font-mono text-[9px] uppercase tracking-[0.22em] text-gold`}>04 · {researchCopy.illustration[lang]}</figcaption>
+        <figcaption className={`${s.label} font-mono text-[9px] uppercase tracking-[0.22em] text-gold`}>03 · {researchCopy.illustration[lang]}</figcaption>
         <div className={s.scene} aria-hidden="true">
           <span className={s.dusk} />
           <span className={s.glow} />

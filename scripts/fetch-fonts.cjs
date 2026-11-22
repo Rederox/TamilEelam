@@ -32,7 +32,10 @@ async function main() {
       fs.writeFileSync(path.join(dir, name), Buffer.from(await (await fetch(url)).arrayBuffer()))
       saved.set(url, name)
     }
-    out += block.replace(url, `/fonts/${saved.get(url)}`) + '\n'
+    // Noto Serif Tamil's Latin is a family of its own, asked for only on a Tamil page (globals.css): under the one name,
+    // a space between two Tamil words on a French page was enough to download it
+    const face = subset !== 'tamil' && block.includes("'Noto Serif Tamil'") ? block.replace("'Noto Serif Tamil'", "'Noto Serif Tamil Latin'") : block
+    out += face.replace(url, `/fonts/${saved.get(url)}`) + '\n'
   }
   if (!saved.size) throw new Error('No font faces found: has the stylesheet format changed?')
   fs.writeFileSync(path.join(__dirname, '../app/fonts.css'), out)

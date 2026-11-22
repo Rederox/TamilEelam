@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import Image from 'next/image'
 import { experience } from '@/data/experience'
 import { maaveerar } from '@/data/historyChapters'
@@ -11,13 +11,13 @@ import { useScrub } from '@/hooks/useScrub'
 import Air from './Air'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
-import { GlEmbers } from './gl/lazy'
+import { GlEmbers, GlFlag } from './gl/lazy'
 import { ChBody, Caption, Prose } from './blocks'
 import { Spoken } from './Voice'
 import camera from './Camera.module.css'
 import sym from './Symboles.module.css'
 
-type Kind = 'flag' | 'leopard' | 'coucal' | 'flower'
+type Kind = 'flag' | 'flower'
 
 const ramp = (p: number, from: number, to: number) => (p <= from ? 0 : p >= to ? 1 : (p - from) / (to - from))
 
@@ -36,25 +36,6 @@ const ACTS: Record<Kind, (scene: HTMLElement, p: number) => void> = {
     if (!pic) return
     const t = ramp(p, 0.12, 0.46)
     pic.style.clipPath = t < 1 ? `inset(0 ${(100 - t * 100).toFixed(2)}% 0 0)` : ''
-    // p < 1: never at rest (useScrub reports 1 in reduced motion and quiet reading)
-    pic.firstElementChild?.toggleAttribute('data-out', t === 1 && p < 1)
-  },
-  // found, not shown: the eye adjusts, slowly at first, from where its own eyes are
-  leopard(scene, p) {
-    const pic = scene.querySelector<HTMLElement>('[data-pic]')
-    if (!pic) return
-    const t = ramp(p, 0.14, 0.44)
-    pic.style.clipPath = t < 1 ? `circle(${(t * t * (3 - 2 * t) * 95).toFixed(2)}% at 33% 57%)` : ''
-  },
-  // a living thing arriving: down and in from behind its tail, slower as it lands, and it stays
-  coucal(scene, p) {
-    const pic = scene.querySelector<HTMLElement>('[data-pic]')
-    const img = scene.querySelector<HTMLElement>('img')
-    if (!pic || !img) return
-    const t = ramp(p, 0.08, 0.46)
-    const left = (1 - t) * (1 - t)
-    img.style.transform = t < 1 ? `translate(${(left * 10).toFixed(2)}%, ${(-left * left * 14).toFixed(2)}%)` : ''
-    pic.style.opacity = t < 1 ? Math.min(1, t * 2.5).toFixed(3) : ''
   },
   // the longest: the picture comes out of the dark as its warmth and the embers rise
   flower(scene, p) {
@@ -100,15 +81,6 @@ function Moment({
   const { lang } = useLang()
   const ref = useScrub<HTMLDivElement>({ variable: false, onChange: (p) => ref.current && ACTS[kind](ref.current, p) })
 
-  // the air on the flag moves only while the flag is on screen
-  useEffect(() => {
-    const el = ref.current
-    if (kind !== 'flag' || !el) return
-    const io = new IntersectionObserver(([entry]) => el.toggleAttribute('data-near', entry.isIntersecting))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [kind, ref])
-
   return (
     <div className={`${sym.moment} grid grid-cols-1 gap-10 lg:items-center lg:gap-[5vw] ${cols}`}>
       <div className={flip ? 'lg:order-2' : undefined}>
@@ -118,9 +90,9 @@ function Moment({
           {behind}
           <figure className="group relative z-[2] border-y border-bone/20 bg-[rgb(var(--c-night-2))] py-4">
             {/* three elements, three jobs: the unfurl / iris on the wrapper,
-                the gate with its own clip (and the flag's air), the image */}
+                the gate with its own clip, the image (and, over it, the flag as cloth) */}
             <div data-pic>
-              <div className={`${camera.gate} ${camera.hug} ${kind === 'flag' ? sym.air : ''}`} style={{ ['--gate-ar' as string]: width / height }}>
+              <div className={`${camera.gate} ${camera.hug} ${kind === 'flag' ? `relative ${sym.cloth}` : ''}`} style={{ ['--gate-ar' as string]: width / height }}>
                 <Image
                   src={src}
                   width={width}
@@ -129,6 +101,7 @@ function Moment({
                   sizes="(min-width: 1024px) 45vw, 90vw"
                   className="block max-h-[65svh] w-full object-contain transition-[filter] duration-700 saturate-[0.75] group-hover:saturate-100"
                 />
+                {kind === 'flag' && <GlFlag className="saturate-[0.75] transition-[filter] duration-700 group-hover:saturate-100" />}
               </div>
             </div>
             <figcaption className="flex items-center justify-between gap-3 px-1 pb-0.5 pt-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ash">
@@ -149,7 +122,9 @@ function Moment({
   )
 }
 
-// Chapter IX — the symbols of Tamil Eelam: flag, leopard, coucal, glory lily.
+// A landmark — the symbols of Tamil Eelam the site can source: the flag and the glory lily.
+// (The leopard and the coucal were shown here until no institutional source could be found for them:
+// their entries are still in data/narrative.ts.)
 export default function ChSymboles() {
   const { lang } = useLang()
   const s = symbols[lang]
@@ -165,17 +140,11 @@ export default function ChSymboles() {
       <div className="relative z-[2]">
         <ChapterOpen id="symboles" lede={s.lede} />
         <div ref={ref as React.RefObject<HTMLDivElement>}>
-          <ChBody>
-            <Spoken as="h3" text={experience.symbols[lang]} className="lang-title mb-14 max-w-[20ch] font-display text-[clamp(30px,4vw,52px)] font-light leading-tight" />
+          <ChBody className="[&>*]:mx-auto">
+            <div className="max-w-[1200px]"><Spoken as="h3" text={experience.symbols[lang]} className="lang-title mb-14 max-w-[20ch] font-display text-[clamp(30px,4vw,52px)] font-light leading-tight" /></div>
 
             {/* the flag — wide, like a flag, and the reader unfurls it */}
             <Moment kind="flag" s={s.flag} src="/symbols/flag.webp" width={1400} height={933} credit="Tamil Eelam" cols="max-w-[1200px] lg:grid-cols-[1.2fr_1fr]" />
-
-            {/* the leopard — portrait image, text first on the left */}
-            <Moment kind="leopard" s={s.animal} src="/symbols/leopard.webp" width={927} height={1200} credit="C. J. Sharp · CC BY-SA 4.0" cols="max-w-[1100px] lg:grid-cols-[1fr_0.9fr]" flip />
-
-            {/* the coucal — settling into its frame as the reader arrives */}
-            <Moment kind="coucal" s={s.bird} src="/symbols/coucal.webp" width={1400} height={932} credit="C. J. Sharp · CC BY-SA 4.0" cols="max-w-[1200px] lg:grid-cols-[1.1fr_1fr]" />
 
             {/* the flower — its petals are already embers in the telling;
                 a few drift here for real, and close the chapter into the

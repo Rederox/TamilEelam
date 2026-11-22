@@ -1,7 +1,8 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 import type { Lang } from '@/data/events'
+import { loadLang } from '@/data/lang'
 import { translations, type TranslationKey } from '@/data/translations'
 
 interface LanguageContextValue {
@@ -23,9 +24,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // the same way <ThemeProvider> restores the sheet
   const [lang, setLangState] = useState<Lang>('fr')
 
+  // English and Tamil are not in the page's script: each is fetched the first time it is asked for (data/lang.ts),
+  // and the page only changes language once its texts are there. Offline, it stays as it is.
+  const wanted = useRef<Lang>('fr')
   const apply = useCallback((next: Lang) => {
-    setLangState(next)
-    document.documentElement.lang = next
+    wanted.current = next
+    loadLang(next).then(() => {
+      // (the reader may have asked for another one meanwhile)
+      if (wanted.current !== next) return
+      setLangState(next)
+      document.documentElement.lang = next
+    }, () => {})
   }, [])
 
   useEffect(() => {

@@ -9,6 +9,8 @@ import type { Lang } from './events'
 export interface ChapterMeta {
   id: string
   num: string
+  /** a landmark set after the epilogue, to be consulted: not a chapter of the story */
+  annex?: boolean
   years: Record<Lang, string>
   kicker: Record<Lang, string>
   title: Record<Lang, string>
@@ -143,17 +145,8 @@ export const chapters: ChapterMeta[] = [
     "tamilGhost": "கறுப்பு ஜூலை"
   },
   {
-    id: 'prabhakaran',
-    num: 'VI',
-    years: { fr: '1954 — 2009', en: '1954 — 2009', ta: '1954 — 2009' },
-    kicker: { fr: 'Un parcours au cœur de la guerre', en: 'A life at the centre of the war', ta: 'போரின் மையத்தில் ஒரு வாழ்க்கை' },
-    title: { fr: 'Qui était', en: 'Who was', ta: 'யார் இந்த' },
-    titleAccent: { fr: 'Prabhakaran ?', en: 'Prabhakaran?', ta: 'பிரபாகரன்?' },
-    tamilGhost: 'பிரபாகரன்',
-  },
-  {
     "id": "mullivaikkal",
-    "num": "VII",
+    "num": "VI",
     "years": {
       "fr": "Mai 2009",
       "en": "May 2009",
@@ -177,33 +170,34 @@ export const chapters: ChapterMeta[] = [
     "tamilGhost": "முள்ளிவாய்க்கால்"
   },
   {
-    "id": "disparus",
-    "num": "VIII",
+    "id": "aube",
+    "num": "VII",
     "years": {
-      "fr": "Depuis 2009",
-      "en": "Since 2009",
-      "ta": "2009 முதல்"
+      "fr": "1983 — demain",
+      "en": "1983 — tomorrow",
+      "ta": "1983 — நாளை"
     },
     "kicker": {
-      "fr": "L’absence ne finit pas avec la guerre",
-      "en": "Absence does not end with war",
-      "ta": "இல்லாமை போருடன் முடிவதில்லை"
+      "fr": "La flamme portée ailleurs",
+      "en": "The flame carried elsewhere",
+      "ta": "சுடர் வேறிடம் சுமக்கப்படுகிறது"
     },
     "title": {
-      "fr": "Ceux qui",
-      "en": "Those who",
-      "ta": "இன்னும்"
+      "fr": "L'aube",
+      "en": "The dawn",
+      "ta": "விடியல்"
     },
     "titleAccent": {
-      "fr": "ne rentrent pas.",
-      "en": "never came home.",
-      "ta": "திரும்பாதவர்கள்."
+      "fr": "en diaspora.",
+      "en": "in diaspora.",
+      "ta": "புலம்பெயர்வில்."
     },
-    "tamilGhost": "காணாமல்"
+    "tamilGhost": "புலம்பெயர்வு"
   },
   {
     "id": "patrie",
-    "num": "IX",
+    "num": "i",
+    annex: true,
     "years": {
       "fr": "Depuis toujours",
       "en": "Since always",
@@ -228,7 +222,8 @@ export const chapters: ChapterMeta[] = [
   },
   {
     "id": "symboles",
-    "num": "X",
+    "num": "ii",
+    annex: true,
     "years": {
       "fr": "1977 — aujourd'hui",
       "en": "1977 — today",
@@ -253,7 +248,8 @@ export const chapters: ChapterMeta[] = [
   },
   {
     id: 'maaveerar',
-    num: 'XI',
+    num: 'iii',
+    annex: true,
     years: { fr: '27 novembre · depuis 1989', en: '27 November · since 1989', ta: 'நவம்பர் 27 · 1989 முதல்' },
     kicker: { fr: 'Une date, des noms, des familles', en: 'A date, names, families', ta: 'ஒரு நாள், பெயர்கள், குடும்பங்கள்' },
     title: { fr: 'Maaveerar', en: 'Maaveerar', ta: 'மாவீரர்' },
@@ -261,30 +257,15 @@ export const chapters: ChapterMeta[] = [
     tamilGhost: 'நினைவு',
   },
   {
-    "id": "aube",
-    "num": "XII",
-    "years": {
-      "fr": "1983 — demain",
-      "en": "1983 — tomorrow",
-      "ta": "1983 — நாளை"
-    },
-    "kicker": {
-      "fr": "La flamme portée ailleurs",
-      "en": "The flame carried elsewhere",
-      "ta": "சுடர் வேறிடம் சுமக்கப்படுகிறது"
-    },
-    "title": {
-      "fr": "L'aube",
-      "en": "The dawn",
-      "ta": "விடியல்"
-    },
-    "titleAccent": {
-      "fr": "en diaspora.",
-      "en": "in diaspora.",
-      "ta": "புலம்பெயர்வில்."
-    },
-    "tamilGhost": "புலம்பெயர்வு"
-  }
+    id: 'prabhakaran',
+    num: 'iv',
+    annex: true,
+    years: { fr: '1954 — 2009', en: '1954 — 2009', ta: '1954 — 2009' },
+    kicker: { fr: 'Un parcours au cœur de la guerre', en: 'A life at the centre of the war', ta: 'போரின் மையத்தில் ஒரு வாழ்க்கை' },
+    title: { fr: 'Qui était', en: 'Who was', ta: 'யார் இந்த' },
+    titleAccent: { fr: 'Prabhakaran ?', en: 'Prabhakaran?', ta: 'பிரபாகரன்?' },
+    tamilGhost: 'பிரபாகரன்',
+  },
 ]
 
 export function chapterById(id: string): ChapterMeta {
@@ -301,7 +282,6 @@ export const prologue: Record<Lang, {
   sub: string
   enter: string
   sources: string
-  scene: string
   stages: [string, string, string]
 }> = {
   fr: {
@@ -311,7 +291,6 @@ export const prologue: Record<Lang, {
     sub: 'Derrière l’histoire du génocide des Tamouls, il y a des vies. Des lieux habités, des liens brisés, des familles qui attendent encore. Ce récit suit leur histoire, de la terre à l’exil, pour comprendre et transmettre.',
     enter: 'Entrer dans l’histoire',
     sources: 'Les faits et les sources',
-    scene: 'Évocation créée par IA · hors archives',
     stages: ['La mémoire brûlée', 'Juillet noir', 'Mullivaikkal'],
   },
   en: {
@@ -321,7 +300,6 @@ export const prologue: Record<Lang, {
     sub: 'Behind the history of the Tamil genocide are lives. Places once lived in, bonds broken, families still waiting. This story follows their journey, from homeland to exile, to understand and to pass on their memory.',
     enter: 'Enter the story',
     sources: 'The facts and sources',
-    scene: 'AI-created evocation · not an archival photograph',
     stages: ['Memory burned', 'Black July', 'Mullivaikkal'],
   },
   ta: {
@@ -331,7 +309,6 @@ export const prologue: Record<Lang, {
     sub: 'தமிழர் இனப்படுகொலையின் வரலாற்றுக்குப் பின்னால் வாழ்வுகள் உள்ளன. வாழ்ந்த இடங்கள், முறிந்த உறவுகள், இன்னும் காத்திருக்கும் குடும்பங்கள். புரிந்துகொள்ளவும் நினைவை அடுத்த தலைமுறைக்குக் கடத்தவும், தாயகத்திலிருந்து புலம்பெயர்வு வரை இந்தக் கதை பயணிக்கிறது.',
     enter: 'வரலாற்றுக்குள் நுழையுங்கள்',
     sources: 'உண்மைகளும் ஆதாரங்களும்',
-    scene: 'AI உருவாக்கிய காட்சி · ஆவணப் படம் அல்ல',
     stages: ['எரிக்கப்பட்ட நினைவு', 'கறுப்பு ஜூலை', 'முள்ளிவாய்க்கால்'],
   },
 }
@@ -421,7 +398,7 @@ export const symbols: Record<Lang, {
   flower: SymbolEntry
 }> = {
   "fr": {
-    "lede": "Une nation sans État garde ses symboles comme on garde une flamme. Le drapeau, l'animal, l'oiseau, la fleur : chacun raconte d'où l'on vient, et ce qu'on a promis de ne pas oublier.",
+    "lede": "Une nation sans État garde ses symboles comme on garde une flamme. Le drapeau, la fleur : chacun raconte d'où l'on vient, et ce qu'on a promis de ne pas oublier.",
     "flag": {
       "title": "Le drapeau",
       "tamil": "தேசியக் கொடி",
@@ -444,7 +421,7 @@ export const symbols: Record<Lang, {
     }
   },
   "en": {
-    "lede": "A nation without a state keeps its symbols the way one keeps a flame. The flag, the animal, the bird, the flower: each tells where we come from, and what we promised not to forget.",
+    "lede": "A nation without a state keeps its symbols the way one keeps a flame. The flag, the flower: each tells where we come from, and what we promised not to forget.",
     "flag": {
       "title": "The flag",
       "tamil": "தேசியக் கொடி",
@@ -467,7 +444,7 @@ export const symbols: Record<Lang, {
     }
   },
   "ta": {
-    "lede": "அரசில்லாத ஒரு தேசம் தன் சின்னங்களை ஒரு சுடரைப் போலக் காக்கிறது. கொடி, விலங்கு, பறவை, பூ — ஒவ்வொன்றும் நாம் எங்கிருந்து வந்தோம், எதை மறக்கமாட்டோம் என்று சொல்கிறது.",
+    "lede": "அரசில்லாத ஒரு தேசம் தன் சின்னங்களை ஒரு சுடரைப் போலக் காக்கிறது. கொடி, பூ — ஒவ்வொன்றும் நாம் எங்கிருந்து வந்தோம், எதை மறக்கமாட்டோம் என்று சொல்கிறது.",
     "flag": {
       "title": "கொடி",
       "tamil": "தேசியக் கொடி",

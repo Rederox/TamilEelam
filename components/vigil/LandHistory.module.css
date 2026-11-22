@@ -13,6 +13,9 @@
   pointer-events: none;
   z-index: -1;
 }
+/* The thicket is drawn on a sheet wider than the plant and laid so that one of its units is one of the
+   plant's: 560 of them across where the plant has 360, starting 110 to the left and 30 above. */
+.setting { position: absolute; left: -30.56%; top: -6.52%; width: 155.56%; max-width: none; height: auto; overflow: visible; }
 .copy {
   position: relative;
   padding-top: 132px;
@@ -23,9 +26,12 @@
 .description { max-width: 20ch; }
 
 @media (min-width: 1024px) {
-  .intro { position: sticky; top: 112px; min-height: 440px; }
-  .plant { top: -8px; right: -36px; width: 320px; }
-  .copy { padding-top: 154px; }
+  /* The left column holds the whole height of the screen under the header while the periods go by:
+     the plant grows to fill it (360 by 460, as wide as the column allows) and the title sits at its middle. */
+  .intro { position: sticky; top: 112px; height: max(440px, calc(100svh - 144px)); display: flex; flex-direction: column; justify-content: center; }
+  .plant { top: 0; bottom: 0; right: -36px; margin-block: auto; aspect-ratio: 360 / 460; width: min(calc(100% + 36px + 6vw), calc(max(440px, 100svh - 144px) * 0.7826)); } /* on a tall screen it may reach into the page margin */
+  .plant > :global(svg[data-karthigai-plant]) { width: 100%; height: auto; }
+  .copy { padding-top: 0; }
 }
 @media (max-width: 639px) {
   .intro { min-height: 335px; }

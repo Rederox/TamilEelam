@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-theme="vigil" suppressHydrationWarning>
       <head>
         {/*
           The typefaces are served from this origin (scripts/fetch-fonts.cjs):

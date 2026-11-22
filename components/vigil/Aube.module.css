@@ -141,6 +141,12 @@
 }
 :global(html[data-reading='quiet']) .view { position: absolute; inset-inline: 0; top: auto; bottom: 0; }
 :global(html[data-reading='quiet']) .flock { display: none; }
+/* nor on a phone: four animations under a canvas that draws are restyled on
+   every frame of the chapter (measured: 20 ms of each second), for three
+   marks eleven pixels wide */
+@media (pointer: coarse) {
+  .flock { display: none; }
+}
 
 /* ————— the eight windows ————— */
 .cities { position: relative; }
@@ -210,6 +216,13 @@
 }
 
 /* ————— the day's work ————— */
+/* in Tamil its second word is nineteen letters: a wider measure and a smaller
+   body, so that it is not cut in two */
+:global(html[lang='ta']) .justice { max-width: 26ch; font-size: clamp(22px, 6.2vw, 24px); }
+@media (min-width: 640px) {
+  :global(html[lang='ta']) .justice { font-size: clamp(24px, 4vw, 48px); }
+}
+
 /* --p is written on the list by its own useScrub (0 as it enters at the foot
    of the screen). The rule draws with it; each date lights as the rule
    reaches it. At rest, and without scripting, everything is there. */

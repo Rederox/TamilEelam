@@ -57,7 +57,7 @@ export const translations: Record<Lang, Record<TranslationKey, string>> = {
     "tag4": "Diaspora mondiale",
     "scroll-cue": "Défiler pour explorer",
     "stat1-label": "Présence tamoule sur l'île",
-    "stat1-src": "Attestée dès le IIIᵉ siècle av. J.-C.",
+    "stat1-src": "Attestée dès le IIIe siècle av. J.-C.",
     "stat2-label": "Superficie du Tamil Eelam",
     "stat2-src": "~29% du territoire de l'île",
     "stat3-label": "Tamouls d'Eelam dans le monde",

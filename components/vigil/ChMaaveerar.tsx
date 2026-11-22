@@ -9,7 +9,6 @@ import ChapterEnd from './ChapterEnd'
 import { ChBody } from './blocks'
 import KarthigaiFlower from './KarthigaiFlower'
 import HistoryPassages, { HistorySources } from './HistoryPassages'
-import MaaveerarLamps from './MaaveerarLamps'
 
 // The three dates, as day-month, and the one word a reader finds over a date
 // when they open this page on that very day.
@@ -47,7 +46,6 @@ export default function ChMaaveerar() {
               </div>
               <HistoryPassages passages={m.passages} lang={lang} />
             </div>
-            <MaaveerarLamps />
             <aside className="reveal mt-20 border-y border-bone/20 py-9" aria-labelledby="memorial-dates-title">
               <h3 id="memorial-dates-title" className="lang-title font-display text-3xl font-light">{m.datesTitle[lang]}</h3>
               <div className="mt-8 grid gap-8 md:grid-cols-3">

@@ -16,6 +16,8 @@ import styles from './Aube.module.css'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
 import { ChBody, Caption, Prose } from './blocks'
+import { Spoken } from './Voice'
+import MaaveerarLamps from './MaaveerarLamps'
 import Flame from './Flame'
 
 const cities = ['Toronto', 'London', 'Paris', 'Zurich', 'Oslo', 'Sydney', 'Chennai', 'Berlin']
@@ -164,15 +166,15 @@ export default function ChAube() {
   const daysRef = useScrub<HTMLOListElement>()
 
   return (
-    <section id="aube" ref={dawnRef} className="relative bg-night">
+    <section id="aube" suppressHydrationWarning ref={dawnRef} className="relative bg-night">
       <Sky />
       <Air kind="rake" intensity={0.8} warmth={0.95} />
       <div className="relative z-[2]">
         <ChapterOpen id="aube" lede={v.aubeLede} />
         <div ref={ref as React.RefObject<HTMLDivElement>}>
-          <ChBody>
+          <ChBody className="[&>*]:mx-auto">
             <div className="reveal relative max-w-[1200px] overflow-hidden border-y border-gold/25 py-14 sm:py-20">
-              <p className="lang-title max-w-[16ch] font-display text-[clamp(38px,5.8vw,78px)] font-light leading-[1.12]">{experience.diaspora[lang]}</p>
+              <Spoken text={experience.diaspora[lang]} className="lang-title max-w-[16ch] font-display text-[clamp(38px,5.8vw,78px)] font-light leading-[1.12]" />
               <p className="mt-7 max-w-[40ch] text-xl italic leading-relaxed text-bone-dim">{experience.diasporaSub[lang]}</p>
               <Cities />
             </div>
@@ -181,13 +183,13 @@ export default function ChAube() {
               <div className="reveal d1"><Caption>{events[15].title[lang]} · 27.11</Caption><Prose><p>{events[15].detail[lang]}</p></Prose></div>
             </div>
             <div className="reveal mt-24 max-w-[1200px]">
-              <h3 className="lang-title mb-12 max-w-[20ch] font-display text-[clamp(30px,4vw,52px)] font-light leading-tight">{experience.justice[lang]}</h3>
+              <Spoken as="h3" text={experience.justice[lang]} className={`lang-title ${styles.justice} mb-12 max-w-[20ch] font-display text-[clamp(30px,4vw,52px)] font-light leading-tight`} />
               <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
                 <ol ref={daysRef} className={styles.days}>
                   {milestones.map((item, i) => <li key={item.year} className={`${styles.day} relative pb-9 last:pb-0`} style={{ ['--i' as string]: i }}>
                     <span aria-hidden="true" className={`${styles.dot} absolute -left-[32.5px] top-1.5 h-2 w-2 rounded-full bg-gold`} />
                     <span className={`${styles.arrive} block font-mono text-[11px] text-gold`}>{item.year}</span>
-                    <a href={sources[item.source].href} target="_blank" rel="noopener noreferrer" className={`${styles.arrive} mt-2 block w-fit font-display text-2xl text-bone-dim underline decoration-bone/20 underline-offset-4 hover:text-flame`}>{item[lang]} ↗</a>
+                    <a href={sources[item.source].href} target="_blank" rel="noopener noreferrer" className={`${styles.arrive} mt-0.5 block w-fit py-1.5 font-display text-[clamp(20px,6vw,24px)] leading-8 [overflow-wrap:anywhere] text-bone-dim underline decoration-bone/20 underline-offset-4 hover:text-flame`}>{item[lang]}{'\u00a0'}↗</a>
                   </li>)}
                 </ol>
                 <Prose><p>{events[12].detail[lang]}</p></Prose>
@@ -196,6 +198,9 @@ export default function ChAube() {
           </ChBody>
         </div>
       </div>
+      {/* the lamps of 27 November, lit in every city the chapter has just named: thousands of them,
+          and then, in the epilogue, the one the reader lights */}
+      <div className="relative z-[2] px-6 sm:px-[9vw]"><div className="mx-auto max-w-[1200px]"><MaaveerarLamps /></div></div>
       <ChapterEnd id="aube" />
     </section>
   )

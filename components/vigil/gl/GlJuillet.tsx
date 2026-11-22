@@ -364,6 +364,8 @@ export default function GlJuillet({ alpha = 1, className = '' }: Props) {
       return {
         scene,
         camera,
+        // fire and smoke: drawn a little softer on a dense wide screen, where it otherwise held the page at half its frame rate
+        maxDpr: isSmallScreen() ? 1 : 1.25,
         update: (t, dt) => {
           shared.uTime.value = t
           draft += (reader.scroll * -reader.dir - draft) * Math.min(1, dt * 3)

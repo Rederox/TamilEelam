@@ -168,7 +168,7 @@ export default function GlDust({ intensity = 1 }: { intensity?: number }) {
       key={`${theme}-${stillness}`}
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[82] h-full w-full"
+      className="dust pointer-events-none fixed inset-0 z-[82] h-full w-full"
     />
   )
 }

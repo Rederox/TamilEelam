@@ -1,127 +1,101 @@
-.opening { position: relative; isolation: isolate; overflow: hidden; }
-/* on the frame, not the section: the section grows by the length of the walk */
-.frame { background: radial-gradient(ellipse at 82% 40%, rgb(var(--c-blood) / .1), transparent 62%); }
-.scene { position: relative; width: 100%; max-width: none; margin-left: auto; }
-.imageWindow {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  /* the way in belongs in the first frame: on a short laptop screen the
-     picture gives up height (it is cropped, never squeezed) to leave it room */
-  max-height: max(300px, calc(100svh - 370px));
-  /* Reveal the actual page background at every edge, including in paper mode.
-     Keep the mask stationary while the photograph moves inside it. */
-  --edge-fade: linear-gradient(to right, transparent, #000 46%, #000 78%, transparent),
-    linear-gradient(to bottom, transparent, #000 23%, #000 66%, transparent);
-  -webkit-mask-image: var(--edge-fade);
-  mask-image: var(--edge-fade);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+/* ————— The opening: a land of lamps, and the lamps leaving it —————
+   No picture. In the dark, the homeland is drawn in thousands of small lights
+   (gl/GlDiaspora). The reader's scroll sends them out across the screen and
+   past the reader; nearly half stay where the land is. The title stays
+   too: nothing is said here that the last chapter says. The ways in wait
+   at the bottom from the first frame. */
+.opening { position: relative; isolation: isolate; overflow: hidden; background: rgb(var(--c-night)); }
+.frame {
+  position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: 112px 9vw 26px;
+  background: radial-gradient(ellipse at 72% 46%, rgb(var(--c-blood) / .1), transparent 62%);
 }
-.imageWindow::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to right, rgb(var(--c-night) / .8), rgb(var(--c-night) / .65) 43%, transparent 64%);
-}
-:global([data-theme="paper"]) .imageWindow::after {
-  background: linear-gradient(to right, rgb(var(--c-night)), rgb(var(--c-night) / .94) 43%, rgb(var(--c-night) / .8) 52%, transparent 67%);
-}
-.photograph { display: block; width: 100%; height: 100%; object-fit: cover; animation: breathe 24s ease-in-out infinite alternate; }
-.scene figcaption { padding-top: 12px; }
-.arrival { animation: arrive 1.2s cubic-bezier(.22, 1, .36, 1) both; }
-.scene:not([data-running='true']) * { animation-play-state: paused; }
-.scene[data-still='true'] * { animation: none; }
-.memoryTitle { position: relative; padding: 12px 0 30px; }
-.title { position: relative; text-wrap: balance; line-height: 1.05; letter-spacing: -.035em; }
-.titlePrelude { display: block; font-size: clamp(30px, 3.4vw, 50px); }
-.absence { display: block; margin: 14px 0 0 6%; font-size: clamp(36px, 4.3vw, 64px); color: rgb(var(--c-ember)); }
-.memoryThread { position: absolute; top: 100px; bottom: 4px; left: -10px; width: 1px; background: linear-gradient(rgb(var(--c-blood)), rgb(var(--c-blood) / .15)); transform: rotate(5deg); transform-origin: top; }
-.readingNote { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 70px; align-items: center; margin-top: 6px; }
-.readingNote > p { grid-row: span 2; max-width: 64ch; }
-.readingNote .enter { margin-top: 0; }
-.enter { display: flex; align-items: center; gap: 18px; width: fit-content; min-height: 62px; margin-top: 22px; color: rgb(var(--c-bone)); }
-.entryArrow { display: grid; place-items: center; width: 42px; height: 52px; border: 1px solid rgb(var(--c-blood)); border-radius: 50% 50% 0 0; color: rgb(var(--c-ember)); font-size: 23px; transition: transform .3s ease, background .3s ease; }
+/* the sky the lights are drawn in: the first screen, whatever the height of the frame */
+.sky { position: absolute; top: 0; left: 0; width: 100%; height: 100svh; pointer-events: none; }
+
+.copy { position: relative; z-index: 2; width: min(46vw, 760px); margin-block: auto; padding-block: 8px 30px; }
+.whisper { margin-bottom: 30px; animation-delay: .2s; }
+.title { position: relative; text-wrap: balance; line-height: 1.05; letter-spacing: -.035em; animation-delay: .6s; }
+.titlePrelude { display: block; font-size: clamp(32px, 3.6vw, 58px); }
+.absence { display: block; margin-top: 12px; font-size: clamp(38px, 4.4vw, 72px); color: rgb(var(--c-ember)); }
+/* longhands: a shorthand here would reset the delays set above */
+.arrival { animation-name: arrive; animation-duration: 1.6s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); animation-fill-mode: both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* a Tamil word of the title has to fit the column whole */
+:global(html[lang="ta"]) .title { line-height: 1.35; letter-spacing: 0; }
+:global(html[lang="ta"]) .titlePrelude { font-size: clamp(23px, 2.7vw, 40px); }
+:global(html[lang="ta"]) .absence { font-size: clamp(24px, 3vw, 42px); }
+:global([data-theme="paper"]) .absence { color: rgb(var(--c-ember)); }
+@media (prefers-reduced-motion: reduce) { .arrival { animation-name: none; } }
+:global(html[data-reading="quiet"]) .arrival { animation-name: none; }
+
+/* ————— the ways in —————
+   Entering with sound is the main door. The silent link stays under it, without
+   the arch: the same way in, said more quietly. */
+.foot { position: relative; z-index: 2; }
+.way { display: flex; align-items: flex-end; gap: clamp(32px, 5vw, 84px); }
+.entries { flex: none; min-width: 0; }
+.story { max-width: 50ch; }
+.enter { display: flex; align-items: center; gap: 18px; width: fit-content; min-height: 62px; color: rgb(var(--c-bone)); }
+.entryArrow { display: grid; flex-shrink: 0; place-items: center; width: 42px; height: 52px; border: 1px solid rgb(var(--c-blood)); border-radius: 50% 50% 0 0; color: rgb(var(--c-ember)); font-size: 23px; transition: transform .3s ease, background .3s ease; }
 .enter:hover .entryArrow { transform: translateY(4px); background: rgb(var(--c-blood) / .14); }
 .enter:focus-visible { outline: 1px solid rgb(var(--c-ember)); outline-offset: 6px; }
-:global(html[lang="ta"]) .titlePrelude { font-size: clamp(25px, 3vw, 44px); }
-:global(html[lang="ta"]) .absence { font-size: clamp(38px, 4.5vw, 66px); }
-@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.045) translateY(-.5%); } }
-@keyframes arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .arrival, .photograph { animation: none; } }
-:global([data-theme="paper"]) .absence { color: rgb(var(--c-ember)); }
 @media (prefers-reduced-motion: reduce) { .enter:hover .entryArrow { transform: none; } }
-
-.panorama { position: relative; display: grid; align-items: center; }
-.openingCopy { position: relative; z-index: 2; grid-area: 1 / 1; width: 57%; padding: 24px 0 24px 5%; }
-.panoramaImage { grid-area: 1 / 1; min-width: 0; }
-@media (max-width: 767px) {
-  .panorama { margin-inline: -24px; min-height: min(550px, 60svh); }
-  .openingCopy {
-    grid-area: 1 / 1;
-    align-self: end;
-    width: 100%;
-    min-width: 0;
-    padding: min(260px, 26svh) 24px 62px;
-  }
-  .letGo > p { max-width: none; margin-bottom: 22px; font-size: 8px; letter-spacing: .13em; color: rgb(var(--c-bone-dim)); }
-  .panoramaImage { position: absolute; inset: 0; margin: 0; }
-  .scene { height: 100%; }
-  .imageWindow {
-    height: 100%;
-    max-height: none;
-    aspect-ratio: auto;
-    --edge-fade: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
-  }
-  .imageWindow::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to bottom, transparent 15%, rgb(var(--c-night) / .35) 35%, rgb(var(--c-night) / .92) 66%, rgb(var(--c-night)) 96%);
-  }
-  :global([data-theme="paper"]) .imageWindow::after { background: linear-gradient(to bottom, transparent 15%, rgb(var(--c-night) / .5) 35%, rgb(var(--c-night) / .96) 66%, rgb(var(--c-night)) 96%); }
-  .photograph { object-position: 64% center; }
-  .scene figcaption { position: absolute; bottom: 14px; right: 24px; left: 24px; padding: 0; font-size: 7px; }
-  .memoryTitle { padding: 0; }
-  .title { line-height: 1.12; letter-spacing: -.025em; }
-  .titlePrelude { font-size: clamp(28px, 7.6vw, 40px); }
-  .absence { margin: 8px 0 0; max-width: 15ch; font-size: clamp(36px, 9vw, 48px); }
-  .memoryThread { display: none; }
-  .readingNote { display: block; margin-top: 20px; }
-  .readingNote > p { font-size: 15px; line-height: 1.8; }
-  .readingNote .enter { margin-top: 20px; min-height: 56px; }
-  .entryArrow { flex-shrink: 0; }
-  :global(html[lang="ta"]) .titlePrelude { font-size: 25px; }
-  :global(html[lang="ta"]) .absence { font-size: clamp(28px, 7vw, 38px); line-height: 1.5; }
-}
-
-/* Entering with sound is the main door. The silent link stays under it, without
-   the arch: the same way in, said more quietly. */
-.entries { min-width: 0; }
 /* 60px = arch (42) + gap (18): what follows hangs under the label, not under the arch */
 .soundHint, .soundFailed { max-width: min(320px, 34vw); padding-left: 60px; }
 /* pulled up towards its label; clicks in the overlap still belong to the button */
 .soundHint { margin-top: -6px; pointer-events: none; }
 .soundFailed:not(:empty) { margin-top: 6px; }
-.readingNote .enterQuiet { min-height: 44px; margin-top: 6px; color: rgb(var(--c-bone-dim)); }
+.enterQuiet { min-height: 44px; margin-top: 6px; color: rgb(var(--c-bone-dim)); }
 .enterQuiet:hover { color: rgb(var(--c-bone)); }
 .enterQuiet .entryArrow { height: auto; border: 0; color: rgb(var(--c-ash)); font-size: 15px; }
 .enterQuiet:hover .entryArrow { background: none; }
-@media (max-width: 767px) { .soundHint, .soundFailed { max-width: none; } }
 
-/* ————— The walk through the door —————
+/* a short laptop screen: a smaller title, so the ways in stay in the first frame */
+@media (min-width: 768px) and (max-height: 780px) and (orientation: landscape) {
+  .frame { padding-top: 92px; padding-bottom: 16px; }
+  .whisper { margin-bottom: 18px; }
+  .titlePrelude { font-size: clamp(28px, 3vw, 44px); }
+  .absence { margin-top: 8px; font-size: clamp(33px, 3.6vw, 54px); }
+  .copy { padding-bottom: 16px; }
+  .enter { min-height: 54px; }
+  :global(html[lang="ta"]) .titlePrelude { font-size: clamp(20px, 2.1vw, 30px); }
+  :global(html[lang="ta"]) .absence { font-size: clamp(21px, 2.3vw, 32px); }
+}
+
+/* ————— a phone, an upright tablet: the land of lamps above, the words below it ————— */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  .frame { padding: 0 24px 26px; background: radial-gradient(ellipse at 50% 26%, rgb(var(--c-blood) / .1), transparent 58%); }
+  .copy { width: auto; margin-block: 0; padding: 47svh 0 0; }
+  .whisper { margin-bottom: 18px; font-size: 8px; letter-spacing: .13em; color: rgb(var(--c-bone-dim)); }
+  .title { line-height: 1.1; letter-spacing: -.025em; }
+  .titlePrelude { font-size: clamp(27px, 7.4vw, 40px); }
+  .absence { margin-top: 6px; font-size: clamp(34px, 8.8vw, 48px); }
+  .foot { margin-top: 22px; }
+  .way { display: block; }
+  .enter { min-height: 56px; }
+  .soundHint, .soundFailed { max-width: none; }
+  .story { margin-top: 18px; }
+  @media (min-width: 600px) { .frame { padding-inline: 9vw; } .titlePrelude { font-size: 46px; } .absence { font-size: 56px; } }
+  /* no lamps are drawn for a reader who asked for stillness: the words do not wait under an empty sky */
+  @media (prefers-reduced-motion: reduce) { .copy { padding-top: 132px; } }
+  :global(html[data-reading="quiet"]) .copy { padding-top: 132px; }
+  /* sized on the screen: a long Tamil word is not cut */
+  :global(html[lang="ta"]) .titlePrelude { font-size: clamp(20px, 6.2vw, 25px); }
+  :global(html[lang="ta"]) .absence { font-size: clamp(22px, 6.6vw, 36px); line-height: 1.45; }
+  @media (min-width: 600px) { :global(html[lang="ta"]) .titlePrelude { font-size: 32px; } :global(html[lang="ta"]) .absence { font-size: 36px; } }
+}
+
+/* ————— The departure —————
    The opening holds at the top of the screen for the length of --pin while the
-   reader's scroll carries the camera to the doorway: `--p` (0 → 1 over the pin)
-   is written on .frame by useScrub. Everything here is the walk; without it —
-   no JavaScript, quiet reading, reduced motion, print — the rules above are the
-   whole opening, in normal flow. */
-.run, .ground, .wash { display: none; }
-@media screen and (prefers-reduced-motion: no-preference) {
+   reader's scroll sends the lights out: `--p` (0 → 1 over the pin) is written on
+   .frame by useScrub, and read by the shader through a ref. Everything here is
+   that movement; without it — no JavaScript, quiet reading, reduced motion,
+   print, a screen too short to hold the frame — the rules above are the whole
+   opening, in normal flow. */
+.run { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   @supports (overflow: clip) and (height: 100svh) {
-    /* --reach: how far the camera goes. The picture is 1672 px wide and is never
-       shown at more than about two and a half screen pixels for one of its own:
-       past that it is no longer a garden, and the doorway is held before then. */
-    .opening { --pin: 125svh; --reach: 2.4; }
-    /* a short screen gives the picture a smaller window (max-height above): the same doorway needs a longer walk */
-    @media (max-height: 880px) { .opening { --reach: 3.6; } }
-    @media (max-height: 760px) { .opening { --reach: 5; } }
+    .opening { --pin: 100svh; }
     /* the ruler useScrub measures: one screen plus the pin, from the top of the section */
     .run { display: block; position: absolute; top: 0; left: 0; width: 1px; height: calc(100svh + var(--pin)); visibility: hidden; pointer-events: none; }
     /* clip, not hidden: hidden would make the section the frame's scroll container and it would never stick */
@@ -130,60 +104,9 @@
     .opening[data-walk='true']::after { content: ''; display: block; height: var(--pin); }
     .opening[data-walk='true'] .frame {
       position: sticky; top: 0;
-      /* 0 → 1 while the camera travels; then it stands in the doorway for a quarter of the pin,
-         nothing moving but the reader, before the light goes */
-      --t: clamp(0, var(--p, 0) / .6, 1);
-      /* slow to leave, slow to arrive; the first term answers the very first scroll */
-      --push: calc(var(--t) * .12 + var(--t) * var(--t) * (3 - 2 * var(--t)) * .88);
-      --gone: clamp(0, (var(--p, 0) - .02) / .24, 1);
     }
-    .opening[data-walk='true'] .imageWindow {
-      /* the doorway, measured in the picture: 955–1212 of 1672 across, eye level at 40% */
-      transform-origin: 64.8% 40%;
-      /* scaled, the last column of the masked picture is drawn unmasked: a hairline on paper */
-      clip-path: inset(1px);
-      /* forward, and across to the middle of the screen: the window does not always sit there */
-      transform: translate3d(calc(var(--push) * (50vw - (100vw - min(1280px, 82vw)) / 2)), 0, 0) translateX(calc(var(--push) * -64.8%)) scale(calc(1 + var(--push) * var(--reach)));
-    }
-    /* the title and the caption let go before the walls do */
-    .opening[data-walk='true'] .letGo {
-      opacity: calc(1 - var(--gone));
-      transform: translate3d(0, calc(var(--gone) * -20px), 0);
-    }
-    .opening[data-walk='true'] .scene figcaption { opacity: calc(1 - clamp(0, var(--p, 0) / .1, 1)); }
-    /* the shade the title was read against goes with it, and the room it hid is seen once, in passing */
-    .opening[data-walk='true'] .imageWindow::after { opacity: calc(1 - var(--gone)); }
-    /* the room goes dark around the doorway once the camera has passed what was left in it… */
-    .opening[data-walk='true'] .wash {
-      display: block; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(to right, rgb(var(--c-night)) 54.5%, transparent 58%, transparent 71.6%, rgb(var(--c-night)) 75%);
-      opacity: clamp(0, (var(--p, 0) - .3) / .28, 1);
-    }
-    /* …the light holds, and only then gives way to the ground of the page */
-    .opening[data-walk='true'] .wash::after {
-      content: ''; position: absolute; inset: 0; background: rgb(var(--c-night));
-      opacity: clamp(0, (var(--p, 0) - .84) / .13, 1);
-    }
-    .opening[data-walk='true'] .ground {
-      display: block; position: absolute; z-index: 1; top: calc(100% - 76px); left: 50%; width: 100vw; height: 100vh; margin-left: -50vw; pointer-events: none;
-      background: linear-gradient(transparent, rgb(var(--c-night)) 68px);
-      opacity: clamp(0, var(--p, 0) / .1, 1);
-    }
-    /* the header keeps its own dark to be read against */
-    .opening[data-walk='true'] .frame::before {
-      content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 132px; pointer-events: none;
-      background: linear-gradient(rgb(var(--c-night)) 30%, transparent);
-      opacity: clamp(0, var(--p, 0) / .1, 1);
-    }
-    .opening[data-walk='true'] .readingNote, .opening[data-walk='true'] .stages { position: relative; z-index: 2; }
-    @media (max-width: 767px) {
-      .opening { --pin: 95svh; --reach: 1.5; }
-      /* the phone's crop (object-position 64%) puts the doorway at 66% of the window */
-      .opening[data-walk='true'] .imageWindow {
-        transform-origin: 66% 40%;
-        transform: translate3d(calc(var(--push) * -16%), 0, 0) scale(calc(1 + var(--push) * var(--reach)));
-      }
-      .opening[data-walk='true'] .wash { background: linear-gradient(to right, rgb(var(--c-night)) 42%, transparent 50%, transparent 82%, rgb(var(--c-night)) 90%); }
+    @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+      .opening { --pin: 90svh; }
     }
   }
 }

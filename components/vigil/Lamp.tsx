@@ -30,13 +30,14 @@ export default function Lamp() {
     // start centred so the first frames do not slide in from a corner
     let x = 0.5
     let y = 0.42
-    let lastDraught = ''
+    // (still air is the default: writing it would restyle the whole document for nothing, as the page opens)
+    let lastDraught = '0.00'
     // only the CSS stand-in flames read --draught; the shader flames take the
     // draught as a uniform, so while they burn the variable is left alone
     let cssFlames = true
     const offFlameGL = onFlameGL((on) => {
       cssFlames = !on
-      if (on) { lastDraught = ''; document.documentElement.style.removeProperty('--draught') }
+      if (on && lastDraught !== '0.00') { lastDraught = '0.00'; document.documentElement.style.removeProperty('--draught') }
     })
 
     const frame = (t: number) => {
@@ -58,7 +59,7 @@ export default function Lamp() {
       // lives on <html>, so writing it restyles the whole document (measured:
       // half of every scroll frame): only when a CSS flame is there to read
       // it, and only when it has actually changed.
-      const draught = (reader.scroll * -reader.dir).toFixed(2)
+      const draught = (reader.scroll * -reader.dir).toFixed(2).replace('-0.00', '0.00')
       if (cssFlames && draught !== lastDraught) {
         lastDraught = draught
         document.documentElement.style.setProperty('--draught', draught)

@@ -35,7 +35,8 @@ async function ready(page) {
         })
         let releaseImage
         const gate = new Promise((resolve) => { releaseImage = resolve })
-        await page.route('**/empty-home-landscape.webp', async (route) => {
+        // the loader waits for the fonts (one second at most): held, they keep it up while the checks run
+        await page.route('**/fonts/**', async (route) => {
           await gate
           await route.continue()
         })
@@ -47,7 +48,8 @@ async function ready(page) {
         await ready(page)
         await page.waitForTimeout(1200)
         const initial = await page.evaluate(() => window.__glCanvases.size)
-        assert(initial <= 3, `Too many initial contexts: ${initial}`)
+        // the two page-wide layers, the dust (pointer devices only) and the opening's own land of lamps
+        assert(initial <= 4, `Too many initial contexts: ${initial}`)
         if (mobile) {
           assert(await page.evaluate(() => [...window.__glCanvases].every((c) => c.width <= c.clientWidth + 1)))
         }
@@ -65,7 +67,7 @@ async function ready(page) {
       }
 
       const reduced = await browser.newPage({ reducedMotion: 'reduce' })
-      await reduced.route('**/empty-home-landscape.webp', (route) => route.abort())
+      await reduced.route('**/symbols/*.webp', (route) => route.abort())
       await reduced.goto(base)
       await ready(reduced)
       assert.equal(await reduced.locator('.vigil-loading-line').evaluate((el) => getComputedStyle(el).animationName), 'none')

@@ -6,6 +6,7 @@ import { researchCopy } from '@/data/research'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useScrub } from '@/hooks/useScrub'
 import s from './LandMemory.module.css'
+import { Spoken } from './Voice'
 
 const text = {
   fr: { line: 'Avant les dates, il y avait des vies.', sub: 'Une langue à la maison. Un chemin familier. Une terre que l’on appelait la sienne.' },
@@ -28,25 +29,70 @@ const star = (cx: number, cy: number, tips: number, from: number, to: number, ou
     return `${n(cx + Math.sin(a) * r)} ${n(cy - Math.cos(a) * r)}`
   }).join('L')
 
-// Palmyra, not coconut: a stiff fan on a stalk, a round head of them on a straight trunk.
-const FAN = `M-1.6 0V-34L${star(0, -34, 8, -128, 128, 28, 15)}L1.6 -34V0Z`
-const FAR_PALM = `M-1.7 0V-100H1.7V0ZM${star(0, -100, 9, 0, 360, 23, 12)}Z`
-const trunk = (h: number) => {
-  const b = h * 0.027, t = h * 0.017
-  return `M${n(-b * 1.6)} 0Q${n(-b)} ${n(-h * 0.05)} ${n(-b * 0.9)} ${n(-h * 0.14)}L${n(-t)} ${-h}H${n(t)}L${n(b * 0.9)} ${n(-h * 0.14)}Q${n(b)} ${n(-h * 0.05)} ${n(b * 1.6)} 0Z`
+// Palmyra (Borassus flabellifer), drawn from the tree and not as a sign for "palm". A leaf is a rigid
+// pleated fan as wide as a door on a stalk as long again, cut halfway down into pointed fingers; some
+// thirty of them make a head as round as a ball; the oldest hang dead in a skirt under it; the trunk is
+// straight, ringed with leaf scars, thicker at the foot.
+/** One leaf, stalk foot at the origin, pointing up. `spread`: half its opening in degrees; `cut`: how deep the fingers go (1 = to the tip). */
+const leaf = (r: () => number, stalk: number, radius: number, spread: number, fingers: number, cut: number, ragged = 0) => {
+  const at = (deg: number, len: number) => `${n(Math.sin((deg * Math.PI) / 180) * len)} ${n(-stalk - Math.cos((deg * Math.PI) / 180) * len)}`
+  let blade = '', ribs = ''
+  for (let i = 0; i <= fingers; i++) {
+    const deg = -spread + (2 * spread * i) / fingers
+    // the middle fingers are the longest: the fan is an egg, not a half-wheel
+    const len = radius * (0.72 + 0.28 * Math.cos((deg / spread) * 1.25)) * (1 - ragged * r())
+    blade += `L${at(deg, len)}`
+    // the pleats, drawn only over the outer half of the blade: from the stalk they would make a wheel
+    ribs += `M${at(deg, len * 0.5)}L${at(deg, len * 0.93)}`
+    if (i < fingers) blade += `L${at(deg + spread / fingers, len * (1 - cut * (0.8 + 0.4 * r())))}`
+  }
+  return { blade: `M-1.3 0L-1.9 ${-stalk}${blade}L1.9 ${-stalk}L1.3 0Z`, ribs }
+}
+const cast = dice(41)
+// seen flat on, seen from the side (narrower, longer), and dead: folded shut and hanging
+const LEAF = [leaf(cast, 40, 30, 100, 20, 0.34), leaf(cast, 42, 34, 52, 12, 0.3), leaf(cast, 14, 46, 22, 7, 0.36, 0.3)]
+const FAR_PALM = `M-1.5 0L-1.2 -100H1.2L1.5 0ZM-8 -98L-5 -82L-2 -93L1 -80L4 -92L8 -98ZM${star(0, -102, 13, 0, 360, 22, 13)}Z`
+/** A trunk that is not a pole: a flared foot, a slow bend, bark that is not smooth. Returns its outline, its rings, and where its head is. */
+const trunk = (r: () => number, h: number, bend: number) => {
+  const base = h * 0.024, top = h * 0.015
+  const left: string[] = [], right: string[] = []
+  let rings = ''
+  const steps = Math.max(12, Math.round(h / 9))
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, y = -h * t
+    const x = bend * Math.sin(t * Math.PI * 0.5) ** 2
+    // thicker again under the head, where the old leaf bases have not fallen yet
+    const w = top + (base - top) * (1 - t) ** 1.4 + base * 0.9 * Math.exp(-t * 26) + base * 0.5 * Math.exp(-(1 - t) * 22) + (r() - 0.5) * base * 0.16
+    left.push(`${n(x - w)} ${n(y)}`); right.push(`${n(x + w)} ${n(y)}`)
+    // a scar where each leaf fell: closer together near the head, never evenly spaced
+    if (i && i < steps && r() > 0.25) rings += `M${n(x - w * 0.9)} ${n(y + (r() - 0.5) * 4)}q${n(w * 0.9)} ${n(w * 0.36)} ${n(w * 1.8)} 0`
+  }
+  return { d: `M${left.join('L')}L${right.reverse().join('L')}Z`, rings, head: n(bend) }
 }
 
-type Frond = { a: number; s: number; d: number; t: number }
-type Tree = { x: number; y: number; h: number; lean: number; k: number; fronds: Frond[] }
-const crown = (r: () => number, count: number, spread: number): Frond[] =>
-  Array.from({ length: count }, (_, i) => {
-    const a = -spread + (2 * spread * i) / (count - 1) + (r() - 0.5) * 14
-    // long stalks and short ones in turn, or the head closes into a wheel
-    return { a: n(a), s: n((Math.abs(a) > 100 ? 0.88 : i % 2 ? 0.8 : 1.08) + r() * 0.14, 2), d: n(5.4 + r() * 4.2), t: n(r() * 9) }
-  })
-const grove = (seed: number, spec: [number, number][], top: (x: number) => number, count: number): Tree[] => {
+type Frond = { a: number; s: number; f: number; kind: number; d: number; t: number; front: boolean; wind: boolean }
+type Tree = { x: number; y: number; h: number; lean: number; k: number; trunk: ReturnType<typeof trunk>; fronds: Frond[] }
+/** A head of leaves, back to front: the skirt of dead ones, the leaves behind, the leaves in front. `full`: 0..1, how many. */
+const crown = (r: () => number, full: number): Frond[] => {
+  const out: Frond[] = []
+  const add = (count: number, from: number, to: number, kind: (a: number) => number, size: number, front: boolean) => {
+    for (let i = 0; i < count; i++) {
+      const a = from + ((to - from) * (i + 0.5)) / count + (r() - 0.5) * ((to - from) / count) * 0.9
+      // every other leaf in front moves in the wind: enough for the eye, half the work for the page
+      // a leaf turned away from the eye is narrower: that, and nothing else, is what makes the head a ball
+      out.push({ a: n(a), s: n(size * (0.8 + r() * 0.42), 2), f: n(0.5 + r() * 0.5, 2), kind: kind(a), d: n(5.4 + r() * 4.2), t: n(r() * 9), front, wind: front && i % 2 === 0 })
+    }
+  }
+  add(Math.round(4 + full * 4), 146, 214, () => 2, 0.9, false)
+  add(Math.round(5 + full * 5), -138, 138, () => 1, 0.78, false)
+  add(Math.round(8 + full * 6), -132, 132, (a) => (Math.abs(a) > 104 || r() < 0.18 ? 1 : 0), 1, true)
+  // and the ones that point at the reader: short in the eye, they close the middle of the head
+  add(Math.round(3 + full * 4), -160, 160, () => 0, 0.56, false)
+  return out
+}
+const grove = (seed: number, spec: [number, number][], top: (x: number) => number, full: number, windy: boolean): Tree[] => {
   const r = dice(seed)
-  return spec.map(([x, h]) => ({ x, y: n(top(x) + 4), h, lean: n((r() - 0.5) * 5), k: n(0.42 + h / 800, 2), fronds: crown(r, count, 128) }))
+  return spec.map(([x, h]) => ({ x, y: n(top(x) + 4), h, lean: n((r() - 0.5) * 4), k: n(0.5 + h / 520, 2), trunk: trunk(r, h, (r() - 0.5) * h * 0.09), fronds: crown(r, full).map((f) => (windy ? f : { ...f, wind: false })) }))
 }
 
 // Every plane is drawn on the same 2400 × 600 strip, horizon at y = 392.
@@ -59,11 +105,11 @@ const ground = (top: (x: number) => number) => {
 }
 const MID_GROUND = ground(midTop)
 const NEAR_GROUND = ground(nearTop)
-const MID_PALMS = grove(3, [[380, 150], [470, 172], [700, 150], [1010, 190], [1150, 188], [1600, 242], [1700, 204], [2050, 222]], midTop, 7)
+const MID_PALMS = grove(3, [[380, 150], [470, 172], [700, 150], [1010, 190], [1150, 188], [1600, 242], [1700, 204], [2050, 222]], midTop, 0.25, false)
 // both stand right of the centre for the whole walk: the sky behind the words stays empty
-const NEAR_PALMS = grove(5, [[1470, 478], [1900, 428]], nearTop, 9)
+const NEAR_PALMS = grove(5, [[1470, 478], [1900, 428]], nearTop, 1, true)
 // a young palmyra has no trunk yet, only fans rising from the ground
-const SAPLING = crown(dice(8), 5, 66)
+const SAPLING: Frond[] = [-58, -27, 4, 31, 62].map((a, i) => ({ a, s: [0.8, 1, 1.12, 0.94, 0.76][i], f: [0.6, 0.85, 1, 0.8, 0.55][i], kind: i % 2, d: 6 + i, t: i * 1.7, front: true, wind: true }))
 // one house, low under its eaves, a kitchen leaning on its side; nobody is drawn
 const HOME = { x: 1250, y: n(midTop(1250) + 2) }
 const HOUSE = 'M-23 1V-13H-31L-17 -28H17L31 -13L42 -9V-7H39V1Z'
@@ -143,18 +189,31 @@ function paint(scene: Scene, p: number) {
   scene.lamp = lamp
 }
 
-function Palm({ tree, fan }: { tree: Tree; fan: string }) {
+function Palm({ tree, id, lit }: { tree: Tree; id: string; lit?: boolean }) {
   return (
     <g transform={`translate(${tree.x} ${tree.y}) rotate(${tree.lean})`}>
-      <path d={trunk(tree.h)} />
-      <g transform={`translate(0 ${-tree.h}) scale(${tree.k})`}><circle r="26" /><Fans fronds={tree.fronds} fan={fan} /></g>
+      <path d={tree.trunk.d} />
+      {/* near enough to be seen: the rings the fallen leaves left, caught by the last light */}
+      {lit && <path d={tree.trunk.rings} className={s.bark} />}
+      <g transform={`translate(${tree.trunk.head} ${-tree.h}) scale(${tree.k})`}>
+        {/* the heart of the head: leaf bases and fruit, too dense to see through */}
+        <ellipse rx="11" ry="17" cy="5" />
+        <Fans fronds={tree.fronds} id={id} lit={lit} />
+      </g>
     </g>
   )
 }
-function Fans({ fronds, fan }: { fronds: Frond[]; fan: string }) {
-  return <>{fronds.map((f, i) => (
-    <use key={i} href={fan} className={s.frond} style={{ '--a': `${f.a}deg`, '--s': f.s, animationDuration: `${f.d}s`, animationDelay: `${-f.t}s` } as CSSProperties} />
-  ))}</>
+function Fans({ fronds, id, lit }: { fronds: Frond[]; id: string; lit?: boolean }) {
+  return <>{fronds.map((f, i) => {
+    const leaf = <use href={`#${id}-leaf-${f.kind}`} />
+    // the pleats of the living leaves in front, a hair lighter than the ink
+    const ribs = lit && f.front && <use href={`#${id}-ribs-${f.kind}`} className={s.ribs} />
+    // Only a leaf the wind moves needs its place as style, where the animation can reach it. The others,
+    // some two hundred of them, are placed by a plain attribute: nothing for the style engine to resolve.
+    return f.wind
+      ? <g key={i} className={`${s.fan} ${s.frond}`} style={{ '--a': `${f.a}deg`, '--s': f.s, '--f': f.f, animationDuration: `${f.d}s`, animationDelay: `${-f.t}s` } as CSSProperties}>{leaf}{ribs}</g>
+      : <g key={i} transform={`rotate(${f.a}) scale(${n(f.s * f.f, 2)} ${f.s})`}>{leaf}{ribs}</g>
+  })}</>
 }
 function Grass({ tufts, id }: { tufts: Tuft[]; id: string }) {
   return <>{tufts.map((g, i) => (
@@ -174,7 +233,6 @@ export default function LandMemory() {
   const { lang } = useLang()
   const c = text[lang]
   const id = useId()
-  const fan = `#${id}-fan`
   const still = useReducedMotion()
   const [held, setHeld] = useState(true)
   const scene = useRef<Scene | null>(null)
@@ -217,7 +275,7 @@ export default function LandMemory() {
       <figure className={s.stage}>
         <figcaption className={s.caption}>
           <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-gold">01 · {researchCopy.illustration[lang]}</span>
-          <p className="lang-title mt-8 max-w-[17ch] font-display text-[clamp(30px,4.4vw,54px)] font-light leading-[1.15]">{c.line}</p>
+          <Spoken text={c.line} className="lang-title mt-8 max-w-[17ch] font-display text-[clamp(30px,4.4vw,54px)] font-light leading-[1.15]" />
           <p className="mt-6 max-w-[34ch] text-lg italic leading-relaxed text-bone-dim">{c.sub}</p>
         </figcaption>
 
@@ -236,7 +294,8 @@ export default function LandMemory() {
 
           <svg viewBox="0 0 2400 600" className={`${s.plane} ${s.far}`} data-part="far">
             <defs>
-              <path id={`${id}-fan`} d={FAN} />
+              {LEAF.map((l, i) => <path key={i} id={`${id}-leaf-${i}`} d={l.blade} />)}
+              {LEAF.map((l, i) => <path key={i} id={`${id}-ribs-${i}`} d={l.ribs} />)}
               <path id={`${id}-far`} d={FAR_PALM} />
               {TUFTS.map((d, i) => <path key={i} id={`${id}-tuft-${i}`} d={d} />)}
             </defs>
@@ -251,7 +310,7 @@ export default function LandMemory() {
             <path d={MID_GROUND} />
             <path d={PATH} className={s.path} />
             <path d={HOUSE} transform={`translate(${HOME.x} ${HOME.y})`} />
-            {MID_PALMS.map((tree) => <Palm key={tree.x} tree={tree} fan={fan} />)}
+            {MID_PALMS.map((tree) => <Palm key={tree.x} tree={tree} id={id} />)}
           </svg>
           <span className={s.mist} />
           {/* its own strip, travelling with the house: the land's ink must not dim the lamp */}
@@ -278,8 +337,8 @@ export default function LandMemory() {
           </svg>
           <svg viewBox="0 0 2400 600" className={`${s.plane} ${s.near}`} data-part="near">
             <path d={NEAR_GROUND} />
-            {NEAR_PALMS.map((tree) => <Palm key={tree.x} tree={tree} fan={fan} />)}
-            <g transform={`translate(900 ${n(nearTop(900) + 6)})`}><Fans fronds={SAPLING} fan={fan} /></g>
+            {NEAR_PALMS.map((tree) => <Palm key={tree.x} tree={tree} id={id} lit />)}
+            <g transform={`translate(900 ${n(nearTop(900) + 6)})`}><Fans fronds={SAPLING} id={id} /></g>
             <Grass tufts={NEAR_GRASS} id={id} />
           </svg>
           <svg viewBox="0 0 2400 600" className={`${s.plane} ${s.fore}`} data-part="fore">
