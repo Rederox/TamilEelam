@@ -97,14 +97,15 @@ vec3 seaAt(vec2 p, vec3 v, float foot, float off, float depth, float turn, vec3 
   vec3 r = reflect(v, n);
   r.y = abs(r.y) + rough * 0.9;
   vec3 sky = shoreDome(normalize(r), 0.5);
-  vec3 body = mix(under * 0.8, vec3(0.013, 0.02, 0.026) + uPaper * 0.07, smoothstep(0.2, 3.0, depth));
+  vec3 body = mix(under * 0.8, vec3(0.013, 0.02, 0.026) + uPaper * vec3(0.01, 0.05, 0.06), smoothstep(0.2, 3.0, depth));
   // (never quite the sky: flat calm, the sea would otherwise have no horizon)
   vec3 col = mix(body, sky, fresnel(n, v, rough * 0.5) * 0.92);
   // the troughs are in their own shadow
   col *= 0.86 + 0.28 * clamp(h * 1.3 + 0.5, 0.0, 1.0);
   // blood in the water: against the sand, in drifts that the swell moves, thinning seaward
   float red = uBlood * (1.0 - smoothstep(4.0, 52.0, off)) * (0.4 + 0.6 * smoothstep(0.3, 0.7, shoreNoise(p * vec2(0.08, 0.15) + vec2(uSea * 0.02, -uSea * 0.035))));
-  col = mix(col, col * vec3(1.3, 0.1, 0.11) + vec3(0.05, 0.0, 0.003), red);
+  // (exposed as day, the same red would be a neon line along the shore)
+  col = mix(col, col * vec3(1.3, 0.1, 0.11) + vec3(0.05, 0.0, 0.003), red * (1.0 - 0.5 * uPaper));
 
   // foam: on the breaking crests (a hard front, a trail behind), and where the sheet meets the sand
   float breaking = near * (1.0 - smoothstep(5.0, 15.0, off)) * (smoothstep(0.9, 1.0, c) + (1.0 - smoothstep(0.0, 0.3, c)) * 0.7);
@@ -174,8 +175,7 @@ vec3 sandAt(vec2 p, vec3 v, float foot, float up, float mud) {
     col = mix(col, shoreDome(r, 0.5), fresnel(n, v, 0.0) * wet);
     col += shoreSheen(at, n, v, wet) * wet;
   }
-  // (in ink, wet ground is the darker wash, whatever the night made of it)
-  return col + uPaper * 0.1 * damp;
+  return col;
 }
 
 void main() {
@@ -205,7 +205,7 @@ void main() {
       vec3 r = reflect(v, n);
       r.y = abs(r.y);
       // shallow and silted: the bed shows, paler over the shoals
-      vec3 bed = mix(col * 0.7, vec3(0.03, 0.037, 0.036) * (0.55 + 0.9 * shoreNoise(p * 0.021 + 13.0)) + uPaper * 0.09, smoothstep(0.0, 7.0, mere));
+      vec3 bed = mix(col * 0.7, vec3(0.03, 0.037, 0.036) * (0.55 + 0.9 * shoreNoise(p * 0.021 + 13.0)) + uPaper * vec3(0.02, 0.045, 0.045), smoothstep(0.0, 7.0, mere));
       // (still water seen from above gives back more of the sky than Schlick allows it: it is what makes it read as a mirror)
       float glass = 0.04 + 0.96 * pow(1.0 - max(dot(n, -v), 0.0), 3.0);
       col = mix(col, mix(bed, shoreDome(r, shoreCloud(r)), glass), smoothstep(0.0, clamp(foot * 1.5, 0.2, 3.0), mere));

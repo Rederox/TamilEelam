@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useReveal } from '@/hooks/useReveal'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import BulletHole from './BulletHole'
+import { rand, sfx, whenRevealed } from '@/lib/sfx'
 import BloodDrip from './BloodDrip'
 import styles from './Juillet.module.css'
 
@@ -67,7 +68,12 @@ export default function JuilletYear() {
       node.dataset.active = String(entry.isIntersecting)
     })
     observer.observe(node)
-    return () => observer.disconnect()
+    // each impact is heard as it lands: a shot, from where it hits
+    const surface = node.querySelector('.reveal')
+    const stop = surface && whenRevealed(surface, () =>
+      IMPACTS.forEach((h) => sfx('shot', { at: h.delay, gain: 1.2 + h.size / 60, rate: rand(0.92, 1.05), pan: (parseFloat(h.x) / 100 - 0.5) * 1.2, fadeOut: 0.8 }))
+    )
+    return () => { observer.disconnect(); stop?.() }
   }, [ref])
 
   return (

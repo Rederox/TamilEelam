@@ -44,12 +44,18 @@
    scripting, not for a reader who asked for stillness, and not on a screen
    too short to stand in. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  :global(html:not([data-reading='quiet'])) .track { height: 250svh; }
+  :global(html:not([data-reading='quiet'])) .track { height: 360svh; }
   :global(html:not([data-reading='quiet'])) .stage { position: sticky; top: 0; height: 100svh; }
   :global(html:not([data-reading='quiet'])) .label { padding-top: 88px; }
 }
 
 .scene { position: absolute; inset: 0; pointer-events: none; }
+
+/* the evening's lines: one at a time in the sky, each fading into the next */
+.lines { position: absolute; z-index: 2; inset: 17% 24px auto; text-align: center; }
+.line { position: absolute; inset: 0 0 auto; margin: 0 auto; opacity: 0; transition: opacity 0.9s ease; text-wrap: balance; }
+.line[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .line { transition: none; } }
 
 /* ————— light: fixed washes cross-faded, never an animated gradient ————— */
 /* the last of the day, pale and without red: nothing here may read as a fire */
@@ -86,7 +92,7 @@
   height: clamp(28px, 5.5svh, 48px);
   fill: rgb(var(--c-night));
 }
-:global(html[data-theme='paper']) .trees { fill: rgb(var(--c-bone) / 0.55); }
+:global(html[data-theme='paper']) .trees { fill: rgb(var(--ch-clay-2) / 0.7); }
 
 /* ————— the ground ————— */
 .ground {
@@ -189,8 +195,14 @@
 .near:not([data-out]) > span::before { animation: breathe var(--d) ease-in-out var(--o) infinite; }
 .front:not([data-out]) > span::after { animation: waver var(--d) ease-in-out var(--o) infinite; }
 
-:global(html[data-theme='paper']) .lamp::before { background: rgb(var(--c-night)); border: 1px solid rgb(var(--c-bone) / 0.62); }
-:global(html[data-theme='paper']) .lamp::after { background: rgb(var(--light) / 0.5); }
+/* on paper the dish is fired clay, and the flame a flat of the flag's yellow ringed in ink */
+:global(html[data-theme='paper']) .lamp::before { background: rgb(var(--ch-clay) / 0.5); border: 1px solid rgb(var(--ch-clay-2) / 0.7); }
+:global(html[data-theme='paper']) .lamp::after { background: rgb(var(--light) / 0.6); }
+:global(html[data-theme='paper']) .lamp > span::after {
+  --w: max(calc(var(--e) * 0.066), 2px);
+  background: radial-gradient(ellipse 30% 26% at 50% 76%, rgb(var(--c-flame-core)), rgb(var(--c-flame)) 60%, rgb(var(--light)));
+  box-shadow: 0 0 0 max(1px, calc(var(--w) * 0.1)) rgb(var(--c-flame));
+}
 
 /* columns a phone cannot show */
 @media (max-width: 420px) { .wide { display: none; } }
@@ -215,6 +227,9 @@
 .heart { fill: rgb(var(--c-flame)); }
 .stamen { fill: none; stroke: rgb(var(--c-flame-hot)); stroke-width: 1.3; stroke-linecap: round; }
 .stem { fill: none; stroke: rgb(var(--c-ash) / 0.7); stroke-width: 2; stroke-linecap: round; }
+/* no dusk on paper to hide them in, and the lily's heart is yellow in daylight */
+:global(html[data-theme='paper']) .lily[data-out] { opacity: 0.5; }
+:global(html[data-theme='paper']) .heart { fill: rgb(var(--flag-yellow)); }
 
 /* slow and slight: a flame in still air */
 @keyframes breathe {

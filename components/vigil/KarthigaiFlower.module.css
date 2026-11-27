@@ -17,3 +17,5 @@
 /* On a phone the plant is shown too small for its grain to be seen, and a noise filter over the whole
    drawing is the dearest thing in it to paint: there it keeps its colours and its shading only. */
 @media (pointer: coarse) { .grain { filter: none; } }
+/* By daylight the blurred thicket behind the heading made its paper halo stand out like an embossing: half as dense. */
+:global([data-theme='paper']) .thicket { opacity: 0.5; }

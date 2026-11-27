@@ -54,7 +54,8 @@ const vec3 C_BONE  = vec3(0.925, 0.890, 0.827);
 const vec3 C_GOLD  = vec3(0.788, 0.608, 0.184);
 const vec3 C_FLAME = vec3(0.929, 0.651, 0.239);
 const vec3 C_EMBER = vec3(0.839, 0.310, 0.200);
-const vec3 C_INK   = vec3(0.169, 0.129, 0.094);
+// by daylight the air is a sepia wash between --c-shade and --c-foxing: near-black ink read as grey cloud on the sheet
+const vec3 C_SEPIA = vec3(0.604, 0.471, 0.188);
 `
 
 /**
@@ -100,7 +101,7 @@ void main() {
 
   if (uPaper > 0.5) {
     // by daylight the relief is hatched into the sheet, not lit from the side
-    gl_FragColor = vec4(C_INK, pow(clamp(ridge * lit, 0.0, 1.0), 1.5) * uAlpha * 0.22);
+    gl_FragColor = vec4(C_SEPIA, pow(clamp(ridge * lit, 0.0, 1.0), 1.5) * uAlpha * 0.12);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -151,7 +152,7 @@ void main() {
   float a = clamp(body, 0.0, 1.0) * uAlpha * 0.5;
 
   if (uPaper > 0.5) {
-    gl_FragColor = vec4(C_INK, clamp(body, 0.0, 1.0) * uAlpha * 0.22);
+    gl_FragColor = vec4(C_SEPIA, clamp(body, 0.0, 1.0) * uAlpha * 0.12);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -192,7 +193,7 @@ void main() {
   float a = clamp(body, 0.0, 1.0) * uAlpha * 0.34;
 
   if (uPaper > 0.5) {
-    gl_FragColor = vec4(C_INK, clamp(body, 0.0, 1.0) * uAlpha * 0.16);
+    gl_FragColor = vec4(C_SEPIA, clamp(body, 0.0, 1.0) * uAlpha * 0.16);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -236,7 +237,7 @@ void main() {
 
   if (uPaper > 0.5) {
     // dawn on a sheet is a warm stain, not a beam
-    gl_FragColor = vec4(mix(C_INK, C_GOLD, 0.3), clamp(body, 0.0, 1.0) * uAlpha * 0.20);
+    gl_FragColor = vec4(mix(C_SEPIA, C_GOLD, 0.6), clamp(body, 0.0, 1.0) * uAlpha * 0.10);
   } else {
     gl_FragColor = vec4(col * a, a);
   }

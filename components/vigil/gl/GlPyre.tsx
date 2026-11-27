@@ -188,14 +188,15 @@ void main() {
   a *= smoothstep(0.0, 0.05, vLife) * (1.0 - smoothstep(0.86, 1.0, vLife));
 
   if (uPaper > 0.5) {
-    // on the archive sheet a burning page is a burnt one: an ink outline,
-    // the type, and a scorched edge, with the fire left to the imagination
+    // on the archive sheet a page is a light ink sketch (text passes under it),
+    // scorched toward the front, and the front itself burns red and yellow
     vec3 inkCol = vec3(0.169, 0.129, 0.094);
     vec3 scorch = vec3(0.35, 0.22, 0.10);
+    vec3 flame = mix(vec3(0.871, 0.004, 0.153), vec3(1.0, 0.831, 0.0), rim * 0.7);
     float outline = 1.0 - step(0.035, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
-    float pa = (outline * 0.55 + text * 0.5 + char_ * 0.9) * (1.0 - hole) * vShow;
+    float pa = (outline * 0.38 + text * 0.32 + char_ * 0.8 + rim) * (1.0 - hole) * vShow;
     pa *= smoothstep(0.0, 0.05, vLife) * (1.0 - smoothstep(0.86, 1.0, vLife));
-    gl_FragColor = vec4(mix(inkCol, scorch, char_ * (1.0 - rim) + rim * 0.6), pa * uAlpha * 0.85);
+    gl_FragColor = vec4(mix(mix(inkCol, scorch, char_), flame, rim), min(pa, 1.0) * uAlpha * 0.85);
   } else {
     gl_FragColor = vec4(col, a);
   }
@@ -368,7 +369,8 @@ void main() {
   float a = glow * vFade * uAlpha;
 
   if (uPaper > 0.5) {
-    gl_FragColor = vec4(vec3(0.48, 0.24, 0.13), glow * vFade * uAlpha * 0.45);
+    // white-hot does not show on white: an ember goes from amber to red
+    gl_FragColor = vec4(mix(amber, cool, smoothstep(0.2, 1.0, vHeat)), glow * vFade * uAlpha * 0.8);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -467,12 +469,10 @@ void main() {
   float a = clamp(pow(f, 1.2) * 1.6 + bed * 0.7 + flare * 0.4, 0.0, 1.0) * uAlpha * breathe;
   a *= smoothstep(1.0, 0.55, uv.y); // fully dissolved well below the text
 
-  // on paper the fire is not seen but left behind: a scorch creeping up the leaf
-  vec3 char_ = vec3(0.180, 0.129, 0.086);
-  vec3 singe = vec3(0.427, 0.255, 0.129);
+  // on paper the fire is drawn in its own colours: red at its edge, flag yellow where it is hottest
   float pf = max(f, bed * 0.8);
-  vec3 pcol = mix(singe, char_, pow(pf, 1.6));
-  float pa = clamp(pow(pf, 1.5) * 1.3, 0.0, 1.0) * uAlpha * 0.62 * breathe;
+  vec3 pcol = mix(vec3(0.871, 0.004, 0.153), vec3(1.0, 0.831, 0.0), clamp(pow(pf, 1.3) * 1.6 + flare, 0.0, 1.0));
+  float pa = clamp(pow(pf, 1.1) * 1.5 + flare * 0.4, 0.0, 1.0) * uAlpha * 0.8 * breathe;
   pa *= smoothstep(1.0, 0.55, uv.y);
 
   gl_FragColor = uPaper > 0.5 ? vec4(pcol, pa) : vec4(col * a, a);
@@ -661,7 +661,8 @@ export default function GlPyre({ alpha = 1, pages = 26, className = '' }: Props)
 
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-[1] ${className}`}>
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      {/* lvh, not svh: once the phone's toolbar folds away the screen is taller than 100svh, and the glow stopped on a hard line above its bottom edge */}
+      <div className="sticky top-0 h-[100lvh] w-full overflow-hidden">
         <canvas key={`${theme}-${stillness}`} ref={canvasRef} className="block h-full w-full" />
       </div>
     </div>

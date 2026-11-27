@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/react'
 import './fonts.css'
 import './globals.css'
 import { LanguageProvider } from '@/context/LanguageContext'
@@ -46,6 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div id="vigil-content">{children}</div>
           </LanguageProvider>
         </ThemeProvider>
+        {/* visits, counted by Vercel without cookies; does nothing outside a Vercel deployment */}
+        <Analytics />
       </body>
     </html>
   )

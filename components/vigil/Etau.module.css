@@ -68,10 +68,11 @@
   }
 }
 
+/* on the sheet a wall must be seen to close: umber panelling, not a grey haze */
 :global([data-theme='paper']) .jaws {
-  --wall-out: rgb(var(--c-bone) / 0.15);
-  --wall-in: rgb(var(--c-bone) / 0.05);
-  --wall-edge: rgb(var(--c-bone) / 0.16);
+  --wall-out: rgb(var(--c-shade) / 0.55);
+  --wall-in: rgb(var(--c-shade) / 0.2);
+  --wall-edge: rgb(var(--c-shade) / 0.6);
 }
 
 /* ————— the reader's own thought, word after word ————— */
@@ -161,8 +162,19 @@
   --sheen: 0.02;
 }
 
+:global([data-theme='paper']) .sheet::before {
+  border-color: rgb(var(--c-shade) / 0.32);
+}
+
 :global([data-theme='paper']) .sheet::after {
-  box-shadow: 0 1px 2px rgb(var(--c-shade) / 0.45), 0 10px 24px rgb(var(--c-shade) / 0.3);
+  box-shadow: 0 1px 2px rgb(var(--c-shade) / 0.55), 0 10px 24px rgb(var(--c-shade) / 0.38);
+}
+
+/* stamp ink on white: a heavier ring and a wash of red where the pad pressed */
+:global([data-theme='paper']) .sheet :global(.seal) {
+  border-width: 2px;
+  background: rgb(var(--c-ember) / 0.07);
+  font-weight: 700;
 }
 
 /* the registry entry: one line, typed */

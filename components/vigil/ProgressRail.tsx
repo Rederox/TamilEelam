@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLang } from '@/context/LanguageContext'
-import { chapters as every } from '@/data/narrative'
+import { chapters } from '@/data/narrative'
 
-// the story's chapters: the landmarks after the epilogue come under their own heading (Reperes)
-const chapters = every.filter((chapter) => !chapter.annex)
 import { useScrollProgress } from '@/hooks/useSceneProgress'
 import { cutTo } from './Letterbox'
 
@@ -17,7 +15,13 @@ import { cutTo } from './Letterbox'
  */
 export default function ProgressRail() {
   const { lang, t } = useLang()
-  const progress = useScrollProgress()
+  // the thread, its bead and the phone's bar are moved straight in the DOM: nothing here re-renders while the reader scrolls
+  const threadRef = useRef<HTMLDivElement>(null), beadRef = useRef<HTMLDivElement>(null), barRef = useRef<HTMLDivElement>(null)
+  useScrollProgress((p) => {
+    if (threadRef.current) threadRef.current.style.transform = `scaleY(${p})`
+    if (beadRef.current) beadRef.current.style.transform = `translate(-50%, -50%) translateY(calc(${p} * 56vh))`
+    if (barRef.current) barRef.current.style.transform = `scaleX(${p})`
+  })
   const [active, setActive] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   // On a phone the pill is put away while the reader goes down, so that it never lies over the line
@@ -152,11 +156,11 @@ export default function ProgressRail() {
               relayout on every scroll frame */}
           <div
             className="absolute left-0 top-0 h-full w-px origin-top bg-gradient-to-b from-flame to-ember shadow-[0_0_8px_rgb(var(--c-flame)/0.7)] transition-transform duration-150 ease-linear"
-            style={{ transform: `scaleY(${progress})` }}
+            ref={threadRef} style={{ transform: 'scaleY(0)' }}
           />
           <div
             className="absolute left-1/2 top-0 h-[7px] w-[7px] rounded-full bg-flame-hot shadow-[0_0_10px_3px_rgb(var(--c-flame)/0.75)] transition-transform duration-150 ease-linear"
-            style={{ transform: `translate(-50%, -50%) translateY(calc(${progress} * 56vh))` }}
+            ref={beadRef} style={{ transform: 'translate(-50%, -50%)' }}
           />
           {chapters.map((c, i) => (
             <button
@@ -191,13 +195,13 @@ export default function ProgressRail() {
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[85] h-[2px] bg-transparent lg:hidden">
         <div
           className="h-full w-full origin-left bg-gradient-to-r from-flame to-ember shadow-[0_0_6px_rgb(var(--c-flame)/0.7)]"
-          style={{ transform: `scaleX(${progress})` }}
+          ref={barRef} style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
       {/* ——— mobile: chapter pill ——— */}
       {/* the prose sinks into the dark before it reaches the pill, instead of running under it */}
-      {activeChapter && <div aria-hidden="true" className={`pointer-events-none fixed inset-x-0 bottom-0 z-[84] h-28 bg-gradient-to-t from-night via-night/80 to-transparent transition-opacity duration-300 lg:hidden ${stowed && !menuOpen ? 'opacity-0' : ''}`} />}
+      {activeChapter && <div aria-hidden="true" className={`pointer-events-none fixed inset-x-0 bottom-0 z-[84] h-28 bg-gradient-to-t from-night [@media(max-height:500px)]:h-14 via-night/80 to-transparent transition-opacity duration-300 lg:hidden ${stowed && !menuOpen ? 'opacity-0' : ''}`} />}
       {activeChapter && (
         <button
           ref={openerRef}
@@ -207,7 +211,7 @@ export default function ProgressRail() {
           aria-expanded={menuOpen}
           aria-label={`${t('ui-chapters')} — ${activeChapter.title[lang]}`}
           /* clear of the iPhone home indicator */
-          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[85] flex min-h-[44px] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 border border-bone/25 bg-night/80 px-4 py-2.5 backdrop-blur-md transition-transform duration-300 focus-visible:translate-y-0 motion-reduce:transition-none lg:hidden ${stowed && !menuOpen ? 'translate-y-[220%]' : ''}`}
+          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-[85] flex min-h-[44px] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 border border-bone/25 bg-night/90 px-4 py-2.5 transition-transform duration-300 focus-visible:translate-y-0 motion-reduce:transition-none lg:hidden ${stowed && !menuOpen ? 'translate-y-[220%]' : ''}`}
         >
           <span className="font-display text-[15px] italic text-gold">{activeChapter.num}</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone-dim">
@@ -223,7 +227,7 @@ export default function ProgressRail() {
           role="dialog"
           aria-modal="true"
           aria-label={t('ui-chapters')}
-          className="fixed inset-0 z-[95] flex flex-col bg-night/95 backdrop-blur-lg lg:hidden"
+          className="fixed inset-0 z-[95] flex flex-col bg-night/[.97] lg:hidden"
         >
           <div className="flex items-center justify-between px-6 pb-2 pt-5">
             <span className="font-tamil text-[17px] font-semibold text-flame">தமிழீழம்</span>

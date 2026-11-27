@@ -13,6 +13,7 @@ uniform float uLit;   // seconds since the visitor lit their flame; < 0 while un
 uniform float uPix;
 varying float vOn;
 varying float vFlick;
+varying float vNear;
 
 void main() {
   float flick = sin(uTime * mix(5.0, 9.0, aSeed.x) + aSeed.y * 71.0);
@@ -31,6 +32,7 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   float size = mix(2.2, 4.0, aSeed.y);
   gl_PointSize = size * uPix * (150.0 / -mv.z) * (0.55 + 0.45 * vOn);
+  vNear = smoothstep(12.0, 60.0, gl_PointSize / uPix);
 
   // farther rows sink into the night
   float away = -mv.z;
@@ -46,6 +48,7 @@ precision mediump float;
 uniform float uPaper;
 varying float vOn;
 varying float vFlick;
+varying float vNear;
 
 void main() {
   // slightly tall glow: a flame, not a dot
@@ -60,9 +63,12 @@ void main() {
 
   float a = pow(glow, 1.7) * vOn * vFlick;
 
-  // on paper each flame is a small mark in warm ink, like a hand-drawn tally
-  vec3 pcol = mix(vec3(0.545, 0.322, 0.106), vec3(0.271, 0.180, 0.098), smoothstep(0.0, 0.45, d));
-  float pa = pow(glow, 1.5) * vOn * vFlick * 0.55;
+  // on paper each flame is flag yellow laid flat; only the small far ones keep the amber heart that holds them on white
+  // the near ones, a hand's breadth from the reader, stay soft washes so the words in front hold
+  vec3 pcol = mix(vec3(0.541, 0.376, 0.0), vec3(1.0, 0.831, 0.0), max(smoothstep(0.04, 0.2, d), smoothstep(0.0, 0.25, vNear)));
+  // faded inside the sprite's square: laid flat on white, the tall glow otherwise ends on a straight edge
+  float win = 1.0 - smoothstep(0.36, 0.5, length(gl_PointCoord - 0.5));
+  float pa = pow(glow, mix(0.8, 2.2, vNear)) * mix(1.0, 0.4, vNear) * win * vOn * vFlick;
 
   gl_FragColor = uPaper > 0.5 ? vec4(pcol, pa) : vec4(col * a, a);
 }

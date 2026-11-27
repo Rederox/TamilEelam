@@ -9,6 +9,7 @@ import { usePresence } from '@/hooks/usePresence'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useReveal } from '@/hooks/useReveal'
 import { lightLamp } from '@/lib/sounds/bell'
+import Feedback from './Feedback'
 import Vilakku from './Vilakku'
 import { GlEmbers, GlFlameField } from './gl/lazy'
 import s from './Epilogue.module.css'
@@ -107,6 +108,9 @@ export default function Epilogue({ children }: { children?: React.ReactNode }) {
 
   return (
     <>
+      {/* before the lamp: the landmarks (Reperes), then the dawn */}
+      {children}
+
       <section
         id="epilogue" suppressHydrationWarning
         ref={lampRef}
@@ -149,9 +153,6 @@ export default function Epilogue({ children }: { children?: React.ReactNode }) {
 
         <div className={`${s.motto} relative z-[2] text-balance font-tamil text-[clamp(20px,3vw,30px)] font-semibold text-ember`}>{t('ft-motto')}</div>
       </section>
-
-      {/* after the story, before the credits: the landmarks (Reperes) */}
-      {children}
 
       {/* The end credits, and this film's credits are its proof. A roll in
           form only: it never moves by itself, the reader passes the names at
@@ -203,6 +204,8 @@ export default function Epilogue({ children }: { children?: React.ReactNode }) {
           {/* the last frame: one line, then the way back, and nothing else */}
           <div className={`reveal ${s.last} flex flex-col items-center justify-center gap-12`}>
             <p className="max-w-[50ch] text-sm italic leading-relaxed text-bone-dim">{t('ft-about')}</p>
+            {/* a reader who saw a mistake, a bug, something to do better, can say so */}
+            <Feedback />
             <a href="#prologue" className="inline-flex min-h-[44px] items-center font-tamil text-xl text-gold">தமிழீழம் ↑</a>
           </div>
         </div>

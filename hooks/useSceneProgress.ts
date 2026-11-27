@@ -68,9 +68,13 @@ export function useViewProgress<T extends HTMLElement = HTMLDivElement>() {
   return { ref, progress }
 }
 
-/** Overall document scroll progress (0..1). */
-export function useScrollProgress() {
-  const [progress, setProgress] = useState(0)
+/**
+ * Overall document scroll progress (0..1), handed to `onChange` once per scrolled frame.
+ * Not React state: the rail that reads it is a whole component, and it re-rendered sixty times a second.
+ */
+export function useScrollProgress(onChange: (progress: number) => void) {
+  const latest = useRef(onChange)
+  latest.current = onChange
 
   useEffect(() => {
     let raf = 0
@@ -78,7 +82,7 @@ export function useScrollProgress() {
       raf = 0
       const doc = document.documentElement
       const total = doc.scrollHeight - window.innerHeight
-      setProgress(total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0)
+      latest.current(total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -92,6 +96,4 @@ export function useScrollProgress() {
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])
-
-  return progress
 }

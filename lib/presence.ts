@@ -19,6 +19,9 @@ export type Channel =
   | 'land' // wind, palms and insects over the old kingdom
   | 'absence' // the emptied room of the disappeared
   | 'dawn' // birds and a temple bell, after
+  | 'night' // crickets in the dark: the threshold, and the portrait
+  | 'hall' // a full hall waiting for a vote, Vaddukoddai 1976
+  | 'rain' // the November monsoon on a tiled roof, Maaveerar Naal
 
 const contributors = new Map<Channel, Map<symbol, number>>()
 const listeners = new Map<Channel, Set<(v: number) => void>>()

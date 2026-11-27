@@ -111,6 +111,8 @@
 /* a milestone not yet reached is there, and legible, but not yet present */
 .entry { transition: opacity 1.2s var(--e-vigil); }
 .stop[data-reached='false'] .entry { opacity: 0.45; }
+/* on white, .45 took the small amber date and the source below 3:1 */
+:global([data-theme='paper']) .stop[data-reached='false'] .entry { opacity: 0.62; }
 
 /* in Tamil the name is two long words: set so that neither is cut in two,
    in the narrow column of a desk as on a phone */

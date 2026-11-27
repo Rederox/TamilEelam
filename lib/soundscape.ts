@@ -17,6 +17,10 @@
  * writes while it is on screen, so the sea is heard only at the coast, the
  * crackle only at the library.
  *
+ * A layer starts (and so downloads its recordings) only once the reader
+ * reaches its place, or the place just before it, so a reader who stops at
+ * the third chapter never fetches the sea.
+ *
  * The layers share one context, one small room (a convolution reverb, so a
  * bell or a gun carries) and one limiter. Everything they create is owned by
  * the kit, which stops it all together once the fade-out is over, so a layer
@@ -67,6 +71,8 @@ export interface Layer {
 }
 
 const FADE = 0.5
+/** how loud the whole ambience is, places and gestures together: it accompanies a reading, it is not listened to */
+const VOLUME = 0.45
 
 function makeNoise(audio: AudioContext, kind: NoiseKind): AudioBuffer {
   const seconds = kind === 'white' ? 4 : 6
@@ -130,6 +136,7 @@ function createKit(audio: AudioContext) {
   limiter.attack.value = 0.006
   limiter.release.value = 0.25
   const master = audio.createGain()
+  master.gain.value = VOLUME
   out.connect(limiter)
   limiter.connect(master)
   master.connect(audio.destination)
@@ -264,8 +271,13 @@ interface Active {
 
 let active: Active | null = null
 
-/** Builds the mix on `audio` and starts every layer. Call once, from a running context. */
-export function startSoundscape(audio: AudioContext, layers: Layer[]): Kit {
+/**
+ * Builds the mix on `audio`. Call once, from a running context. `layers` are
+ * in reading order; each starts when its place (or the one before it) is
+ * reached. `early` recordings are fetched right after the place the reader
+ * is in now, ahead of the others.
+ */
+export function startSoundscape(audio: AudioContext, layers: Layer[], early: string[] = []): Kit {
   if (active) return active.kit
   const { kit, dispose } = createKit(audio)
 
@@ -274,11 +286,8 @@ export function startSoundscape(audio: AudioContext, layers: Layer[]): Kit {
   events.gain.value = 0.3
   events.connect(kit.out)
 
-  // the place the reader is in now starts (and so downloads) first; the rest follow in reading order
-  const ordered = layers
-    .map((layer, i) => ({ layer, i, near: getPresence(layer.channel) }))
-    .sort((a, b) => b.near - a.near || a.i - b.i)
-  const states = ordered.map(({ layer, near }) => {
+  const states = layers.map((layer) => {
+    const near = getPresence(layer.channel)
     const out = audio.createGain()
     out.gain.value = 0
     out.connect(kit.out)
@@ -286,14 +295,26 @@ export function startSoundscape(audio: AudioContext, layers: Layer[]): Kit {
     const room = audio.createGain()
     room.gain.value = 0
     room.connect(kit.room)
-    const state = { out, room, peak: layer.peak, level: near, target: near, follow: undefined as ((level: number) => void) | undefined }
-    state.follow = layer.start({ ...kit, room }, out, () => state.level) || undefined
-    return { state, channel: layer.channel }
+    const state = { out, room, peak: layer.peak, level: near, target: near, follow: undefined as ((level: number) => void) | undefined, started: false }
+    const start = () => {
+      if (state.started) return
+      state.started = true
+      state.follow = layer.start({ ...kit, room }, out, () => state.level) || undefined
+    }
+    return { state, channel: layer.channel, start }
   })
+  // a place, and the next one along, so its recording is already there when the reader arrives
+  const reach = (i: number) => {
+    states[i].start()
+    states[i + 1]?.start()
+  }
+  states.forEach(({ state }, i) => state.target > 0 && reach(i))
+  early.forEach((file) => kit.sample(file))
 
-  const unsubscribe = states.map(({ state, channel }) =>
+  const unsubscribe = states.map(({ state, channel }, i) =>
     onPresence(channel, (v) => {
       state.target = v
+      if (v > 0) reach(i)
     })
   )
 

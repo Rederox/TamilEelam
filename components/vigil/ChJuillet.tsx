@@ -67,18 +67,21 @@ export default function ChJuillet() {
           <MemFigure className={styles.figure} value={v.juilletFigure} label={v.juilletFigureLabel} tone="ember" />
         </div>
       </div>
-      <div className={`relative z-[2] mx-auto max-w-[1440px] px-6 pb-20 sm:px-[9vw] ${styles.content}`}>
-        <Spoken text={experience.julySub[lang]}className="mb-16 max-w-[32ch] border-l border-ember/40 py-2 pl-6 font-display text-[clamp(25px,2.8vw,38px)] italic leading-[1.35] text-bone-dim" />
-        <h3 className="lang-title mb-8 font-display text-3xl font-light">{experience.war[lang]}</h3>
-        <div className="grid gap-10 border-t border-bone/15 pt-8 lg:grid-cols-2 lg:gap-16">
-          <div><Caption>{struggle.year}</Caption><Prose><p>{struggle.detail[lang]}</p></Prose></div>
-          <div><Caption>{ltte.title[lang]}</Caption><Prose><p>{ltte.detail[lang]}</p></Prose></div>
+      {/* the city stands on this wrapper, above the sources, and the text stops above the tallest tree */}
+      <div className="relative">
+        <div className={`relative z-[2] mx-auto max-w-[1440px] px-6 pb-[calc(min(33svh,310px)+1.5rem)] sm:px-[9vw] ${styles.content}`}>
+          <Spoken text={experience.julySub[lang]}className="mb-16 max-w-[32ch] border-l border-ember/40 py-2 pl-6 font-display text-[clamp(25px,2.8vw,38px)] italic leading-[1.35] text-bone-dim" />
+          <h3 className="lang-title mb-8 font-display text-3xl font-light">{experience.war[lang]}</h3>
+          <div className="grid gap-10 border-t border-bone/15 pt-8 lg:grid-cols-2 lg:gap-16">
+            <div><Caption>{struggle.year}</Caption><Prose><p>{struggle.detail[lang]}</p></Prose></div>
+            <div><Caption>{ltte.title[lang]}</Caption><Prose><p>{ltte.detail[lang]}</p></Prose></div>
+          </div>
         </div>
+        {/* what stood over Colombo: the rooftops, some of them alight, and the
+            smoke rising off them */}
+        <GlSmoke alpha={0.8} />
+        <NeighbourhoodTrees />
       </div>
-      {/* what stood over Colombo: the rooftops, some of them alight, and the
-          smoke rising off them */}
-      <GlSmoke alpha={0.8} />
-      <NeighbourhoodTrees />
       <ChapterEnd id="juillet" />
     </section>
   )

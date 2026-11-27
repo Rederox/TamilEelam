@@ -146,10 +146,12 @@
 .mid { --dx: 8%; --dy: 1.5%; --o: 0.8; }
 .near { --dx: 16%; --dy: 3%; --o: 0.94; --w: 2.4deg; }
 .fore { --dx: 24%; --dy: 6%; --o: 1; }
-:global(html[data-theme='paper']) .far { --o: 0.25; }
-:global(html[data-theme='paper']) .mid { --o: 0.45; }
-:global(html[data-theme='paper']) .near { --o: 0.7; }
-:global(html[data-theme='paper']) .fore { --o: 0.86; }
+/* by daylight the land keeps its leaf and soil, darkening toward the reader so the evening stays backlit;
+   the near planes are opaque or the sun shows through the trunks */
+:global(html[data-theme='paper']) .far { --o: 0.42; --ink: 88 108 98; }
+:global(html[data-theme='paper']) .mid { --o: 0.78; --ink: 104 108 52; }
+:global(html[data-theme='paper']) .near { --o: 1; --ink: 52 70 32; }
+:global(html[data-theme='paper']) .fore { --o: 1; --ink: 58 62 24; }
 /* evening mist lying on the spit: without it the bank and its grass are black on black */
 .mist { position: absolute; inset: 62% 0 0; background: linear-gradient(to bottom, transparent, rgb(var(--light) / 0.1) 46%, rgb(var(--light) / 0.05)); }
 .hearth { --dx: 8%; --dy: 1.5%; --o: 1; }

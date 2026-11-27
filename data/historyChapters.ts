@@ -57,6 +57,26 @@ export const maaveerar = {
   lede: tr('Le 27 novembre, des familles au pays et dans la diaspora se réunissent pour Maaveerar Naal, la journée de mémoire des combattants morts du LTTE. Une date publique, et des deuils intimes.',
     'On 27 November, families in the homeland and diaspora gather for Maaveerar Naal, the day commemorating fallen LTTE fighters. A public date, and deeply personal losses.',
     'நவம்பர் 27 அன்று தாயகத்திலும் புலம்பெயர் நாடுகளிலும் குடும்பங்கள் மாவீரர் நாளில் ஒன்றுகூடி இறந்த விடுதலைப் புலிப் போராளிகளை நினைவுகூர்கின்றன. இது பொதுவான நினைவு நாளும் தனிப்பட்ட துயரங்களைச் சுமக்கும் நாளுமாகும்.'),
+  // said before anything is explained: who they are to those who remember them
+  opening: tr('Maaveerar : les grands héros. Ils ont donné leur vie pour leur terre. Tout un peuple leur allume une lampe.',
+    'Maaveerar: the great heroes. They gave their lives for their land. A whole people lights a lamp for them.',
+    'மாவீரர்கள். தாயகத்துக்காகத் தம் உயிரை ஈந்தவர்கள். அவர்களுக்காக ஒரு தேசமே விளக்கேற்றுகிறது.'),
+  openingSub: tr('Le 27 novembre, à 18 h 07, une lampe est allumée devant chaque nom.',
+    'On 27 November, at 18:07, a lamp is lit before every name.',
+    'நவம்பர் 27, மாலை 6:07 மணிக்கு, ஒவ்வொரு பெயரின் முன்னும் ஒரு விளக்கு ஏற்றப்படுகிறது.'),
+  // the evening itself, minute by minute (MaaveerarLamps): the bell, the silence, the flame
+  evening: [
+    { at: '18:05', text: tr('La cloche sonne.', 'The bell tolls.', 'மணி ஒலிக்கிறது.') },
+    { at: '18:06', text: tr('Une minute de silence.', 'A minute of silence.', 'அகவணக்கம்.') },
+    { at: '18:07', text: tr('La flamme est allumée.', 'The flame is lit.', 'ஈகைச்சுடர் ஏற்றப்படுகிறது.') },
+  ],
+  // once the whole ground is lit
+  named: tr('Chaque lampe porte un nom. Aucun n’est oublié.',
+    'Every lamp bears a name. Not one is forgotten.',
+    'ஒவ்வொரு விளக்கும் ஒரு பெயர். எவரும் மறக்கப்படவில்லை.'),
+  after: tr('Après la guerre, les tombes ont été rasées. Chaque 27 novembre, les lampes reviennent.',
+    'After the war, the graves were razed. Every 27 November, the lamps return.',
+    'போருக்குப் பின் கல்லறைகள் இடித்தழிக்கப்பட்டன. ஒவ்வொரு நவம்பர் 27-உம் விளக்குகள் மீண்டும் ஏற்றப்படுகின்றன.'),
   month: tr('Novembre', 'November', 'நவம்பர்'),
   meaning: tr('Maaveerar Naal · Journée des grands héros', 'Maaveerar Naal · Great Heroes’ Day', 'மாவீரர் நாள்'),
   origin: tr('Première commémoration : 1989', 'First commemoration: 1989', 'முதல் நினைவேந்தல்: 1989'),

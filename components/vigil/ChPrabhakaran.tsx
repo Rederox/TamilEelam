@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useLang } from '@/context/LanguageContext'
 import { prabhakaran as p } from '@/data/historyChapters'
 import { useReveal } from '@/hooks/useReveal'
+import { usePresence } from '@/hooks/usePresence'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useScrub } from '@/hooks/useScrub'
+import { TICK, sfx } from '@/lib/sfx'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
 import { ChBody, Caption } from './blocks'
@@ -26,12 +28,14 @@ const MARK = 8 // px from the top of a milestone to the middle of its mark (Prab
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n)
 
 export default function ChPrabhakaran() {
+  const placeRef = usePresence<HTMLElement>('night', 0.7)
   const { lang } = useLang()
   const ref = useReveal()
   const still = useReducedMotion()
   const year = useRef<HTMLSpanElement>(null)
   const geo = useRef<{ stops: HTMLElement[]; segs: Array<HTMLElement | null>; marks: number[] } | null>(null)
   const shown = useRef({ live: false, year: '', reached: -1, segs: [] as string[] })
+  const ticked = useRef(0)
 
   // Writes the year into one text node when the integer changes, one scaleY on
   // the length of line being drawn, one attribute when a mark is crossed. No
@@ -75,8 +79,19 @@ export default function ChPrabhakaran() {
     }
     if (!was.live) { was.live = true; el.dataset.live = '' }
     const text = String(now)
-    if (text !== was.year) { was.year = text; figure.textContent = text }
+    if (text !== was.year) {
+      // a year going by is a tick; several in one frame (a fast hand) are a short run of ticks, never more than four
+      const t = performance.now()
+      if (was.year && t - ticked.current > 70) {
+        ticked.current = t
+        const run = Math.min(4, Math.abs(now - Number(was.year)))
+        for (let k = 0; k < run; k++) sfx('clock', { ...TICK, at: k * 0.05, gain: 1.2 })
+      }
+      was.year = text
+      figure.textContent = text
+    }
     if (reached !== was.reached) {
+      if (was.reached >= 0 && reached > was.reached && performance.now() >= ticked.current) sfx('page', { gain: 1.4 })
       was.reached = reached
       stops.forEach((stop, i) => (i < reached ? stop.removeAttribute('data-reached') : stop.setAttribute('data-reached', 'false')))
     }
@@ -85,17 +100,21 @@ export default function ChPrabhakaran() {
   const latest = useRef(paint)
   latest.current = paint
 
+  // a change of language moves every mark and the page under them: the years that go by then are not heard
+  useLayoutEffect(() => { ticked.current = performance.now() + 700 }, [lang])
+
   // the marks move when the text reflows (fonts, language, width)
   useEffect(() => {
     const el = track.current
     if (!el || still) return
-    const observer = new ResizeObserver(() => { geo.current = null; latest.current() })
+    // (and no tick for it: the next moment's ticks are held back)
+    const observer = new ResizeObserver(() => { geo.current = null; ticked.current = performance.now() + 400; latest.current() })
     observer.observe(el)
     return () => observer.disconnect()
   }, [track, still])
 
   return (
-    <section id="prabhakaran" aria-labelledby="prabhakaran-title" className="relative bg-night">
+    <section id="prabhakaran" ref={placeRef} aria-labelledby="prabhakaran-title" className="relative bg-night">
       <ChapterOpen id="prabhakaran" lede={p.lede[lang]} />
       <div ref={ref as React.RefObject<HTMLDivElement>}>
         <ChBody>

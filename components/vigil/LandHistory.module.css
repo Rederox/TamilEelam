@@ -22,6 +22,8 @@
   padding-bottom: 26px;
   text-shadow: 0 2px 12px rgb(var(--c-night)), 0 0 5px rgb(var(--c-night));
 }
+/* amber on the red tepals needs a tight paper rim, not only a soft glow */
+:global([data-theme='paper']) .copy { text-shadow: 0 0 2px rgb(var(--c-night)), 0 0 6px rgb(var(--c-night)), 0 2px 14px rgb(var(--c-night)); }
 .title { max-width: 8ch; }
 .description { max-width: 20ch; }
 

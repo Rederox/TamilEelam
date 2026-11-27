@@ -56,7 +56,7 @@ const PITS: [number, number][] = [[-1.4, -15.8], [5.8, -20], [0.6, -25], [10.6, 
 
 const SHADE_VERT = /* glsl */ `
 attribute vec4 aPar;
-uniform vec4 uFlash;
+uniform vec4 uShade;
 varying vec3 vWorld;
 varying vec4 vPar;
 void main() {
@@ -64,7 +64,7 @@ void main() {
   vPar = aPar;
   if (aPar.z > 0.5) {
     // a caster's face, laid on the sand along the far fire's light (aPar.xy: where in the fire this sample looks)
-    vec3 f = normalize(uFlash.xyz);
+    vec3 f = uShade.xyz;
     float az = atan(f.z, f.x) + aPar.x;
     float el = max(asin(clamp(f.y, -1.0, 1.0)) + aPar.y, 0.09);
     vec3 l = vec3(cos(el) * cos(az), sin(el), cos(el) * sin(az));
@@ -84,6 +84,7 @@ const SHADE_FRAG = /* glsl */ `
 precision highp float;
 ${SHORE_GLSL}
 uniform float uShow;
+uniform vec4 uShade;
 varying vec3 vWorld;
 varying vec4 vPar;
 vec3 seen(vec3 light) { return shoreGrade(shoreFog(vec3(0.47, 0.39, 0.28) * light, vWorld)); }
@@ -94,7 +95,8 @@ void main() {
   if (vPar.z > 0.5) {
     // the same sand facing nothing of the far fire
     vec3 f = normalize(uFlash.xyz);
-    vec3 shaded = min(shoreLight(vWorld, up - f * f.y), lit);
+    // (a shell's flash is not kept out: for its second, it fills the shadow)
+    vec3 shaded = mix(lit, min(shoreLight(vWorld, up - f * f.y), lit), uShade.w);
     ratio = pow(seen(shaded) / max(seen(lit), 1e-4), vec3(vPar.w));
   } else {
     vec2 q = abs(vPar.xy);

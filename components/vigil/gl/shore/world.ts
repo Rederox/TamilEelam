@@ -48,6 +48,9 @@ export type ShoreUniforms = {
   uLights: { value: THREE.Vector4[] }
   /** xyz: toward a fire beyond the frame (unit vector); w: how bright it is at this instant */
   uFlash: { value: THREE.Vector4 }
+  /** what casts the camp's shadows: xyz toward the fire beyond the frame alone (unit vector), never toward a shell's flash, which would
+      swing every shadow round for a second; w: how much of uFlash's light on the sand is that fire's (the rest fills its shadows) */
+  uShade: { value: THREE.Vector4 }
   /** 0..1 — the land closing in, wind on the water under the shells, the stillness of the silence, first light at the horizon */
   uNarrow: { value: number }
   uAgitation: { value: number }
@@ -119,6 +122,8 @@ const vec3 SHORE_LAMP = vec3(1.0, 0.7, 0.36);
 const vec3 SHORE_FLASH = vec3(1.0, 0.5, 0.26);
 const vec3 SHORE_ZENITH = vec3(0.034, 0.043, 0.060);
 const vec3 SHORE_BAND = vec3(0.2, 0.225, 0.26);
+// on paper the same place by day, in the night's units (shoreGrade exposes them): a blue overhead
+const vec3 SHORE_DAY_ZENITH = vec3(0.09, 0.15, 0.27);
 
 float shoreHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -137,7 +142,7 @@ vec3 shoreDome(vec3 d, float c) {
   float up = max(d.y, 0.0);
   vec2 a = d.xz / (length(d.xz) + 1e-4);
   // the last of the dusk is behind the reader, over the lagoon
-  vec3 col = mix(SHORE_BAND * (1.0 + 0.16 * a.y), SHORE_ZENITH, 1.0 - exp(-up * 3.5));
+  vec3 col = mix(SHORE_BAND * (1.0 + 0.16 * a.y), mix(SHORE_ZENITH, SHORE_DAY_ZENITH, uPaper), 1.0 - exp(-up * 3.5));
   col *= 1.0 + (c - 0.5) * 1.15 * smoothstep(0.0, 0.07, d.y);
   // first light, low over the sea
   col += uGlow * (vec3(0.012, 0.017, 0.026) + vec3(0.30, 0.19, 0.11) * exp(-up * 7.0) * (0.3 + 0.7 * smoothstep(-0.3, 1.0, -a.y)));
@@ -154,14 +159,11 @@ float shoreCloud(vec3 d) {
   return 0.5 + (shoreNoise(q * 0.55) - 0.5) * 0.55 + (shoreNoise(q * 1.4 + 7.3) - 0.5) * 0.3 + (shoreNoise(q * 3.3 + 2.1) - 0.5) * 0.15 * smoothstep(0.02, 0.12, d.y);
 }
 
-// on paper the sky is the sheet itself, barely washed (what mirrors the sky reads shoreDome, and stays in ink)
-float shoreSheet() { return 1.0 - 0.78 * uPaper; }
-
 // the sky without its clouds: what the haze is made of
-vec3 shoreHaze(vec3 d) { return shoreDome(d, 0.5) * shoreSheet(); }
+vec3 shoreHaze(vec3 d) { return shoreDome(d, 0.5); }
 
 // the night sky in direction d (unit): overcast just after dusk, paler at the horizon
-vec3 shoreSky(vec3 d) { return shoreDome(d, shoreCloud(d)) * shoreSheet(); }
+vec3 shoreSky(vec3 d) { return shoreDome(d, shoreCloud(d)); }
 
 // what reaches a surface at p (world) facing n: the sky, the lamps and fires, the fire beyond the frame
 vec3 shoreLight(vec3 p, vec3 n) {
@@ -172,7 +174,8 @@ vec3 shoreLight(vec3 p, vec3 n) {
     if (l.w <= 0.0) continue;
     vec3 v = l.xyz - p;
     float d2 = dot(v, v);
-    sum += SHORE_LAMP * l.w * max(dot(n, v) * inversesqrt(d2), 0.0) / (1.0 + d2);
+    // (by day a lamp hardly lights the sand around it: its flame is what shows)
+    sum += SHORE_LAMP * l.w * (1.0 - 0.85 * uPaper) * max(dot(n, v) * inversesqrt(d2), 0.0) / (1.0 + d2);
   }
   sum += SHORE_FLASH * uFlash.w * max(dot(n, uFlash.xyz), 0.0);
   return sum;
@@ -200,13 +203,17 @@ vec3 shoreFog(vec3 col, vec3 p) {
   return mix(shoreHaze(normalize(vec3(v.x, 0.001 * d, v.z))), col, exp(-d * 0.0022));
 }
 
-// the last word on every pixel: on the paper theme the night is drawn in ink
+// the last word on every pixel: on the paper theme the night is exposed as day
 vec3 shoreGrade(vec3 col) {
   // (a dark gradient in eight bits shows its steps: a grain of half a step hides them)
   float grain = (shoreHash(gl_FragCoord.xy) - 0.5) / 255.0;
   if (uPaper < 0.5) return col + grain;
-  float l = dot(col, vec3(0.299, 0.587, 0.114));
-  return mix(vec3(0.87, 0.83, 0.75), vec3(0.17, 0.13, 0.1), clamp(1.2 * l / (l + 0.33), 0.0, 1.0)) + grain;
+  // the night's blue taken out, brightness exposed and rolled off, hue kept: sand, sea and sky part, a flame stays yellow
+  vec3 c = col * vec3(1.15, 1.0, 0.84);
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c *= (1.0 - exp(-8.3 * l)) / max(l, 1e-4);
+  c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, 1.1);
+  return clamp(c, 0.0, 1.0) + grain;
 }
 `
 

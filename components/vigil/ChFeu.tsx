@@ -102,7 +102,8 @@ export default function ChFeu() {
         ordealRef.current = el
         fireRef.current = el
       }}
-      className="relative bg-night bg-[radial-gradient(110%_80%_at_50%_108%,rgb(var(--c-blood)/0.38),rgb(var(--c-ember)/0.08)_55%,transparent_75%)]"
+      /* on paper the fire itself is drawn (GlPyre): the red ground stays faint so the 97 000 keeps its contrast */
+      className="relative bg-night bg-[radial-gradient(110%_80%_at_50%_108%,rgb(var(--c-blood)/0.38),rgb(var(--c-ember)/0.08)_55%,transparent_75%)] [[data-theme=paper]_&]:bg-[radial-gradient(110%_80%_at_50%_108%,rgb(var(--c-blood)/0.14),rgb(var(--c-ember)/0.04)_55%,transparent_75%)]"
     >
       <FireFilters still={still} over={figure} />
       {/* the air over the burning library, pinned under the reader for the

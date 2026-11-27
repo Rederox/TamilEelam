@@ -1,13 +1,15 @@
 'use client'
 
-import { type ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import Image from 'next/image'
 import { experience } from '@/data/experience'
 import { maaveerar } from '@/data/historyChapters'
 import { useLang } from '@/context/LanguageContext'
 import { symbols, type SymbolEntry } from '@/data/narrative'
 import { useReveal } from '@/hooks/useReveal'
+import { usePresence } from '@/hooks/usePresence'
 import { useScrub } from '@/hooks/useScrub'
+import { rand, sfx } from '@/lib/sfx'
 import Air from './Air'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
@@ -37,14 +39,14 @@ const ACTS: Record<Kind, (scene: HTMLElement, p: number) => void> = {
     const t = ramp(p, 0.12, 0.46)
     pic.style.clipPath = t < 1 ? `inset(0 ${(100 - t * 100).toFixed(2)}% 0 0)` : ''
   },
-  // the longest: the picture comes out of the dark as its warmth and the embers rise
+  // the longest: the picture comes out of the dark (the leopard, the coucal), and for the flower its warmth and the embers rise with it
   flower(scene, p) {
     const img = scene.querySelector<HTMLElement>('img')
     const warm = scene.querySelector<HTMLElement>('[data-warm]')
-    if (!img || !warm) return
+    if (!img) return
     const t = ramp(p, 0.06, 0.58)
     img.style.opacity = t < 1 ? (0.16 + 0.84 * t).toFixed(3) : ''
-    warm.style.opacity = t < 1 ? t.toFixed(3) : ''
+    if (warm) warm.style.opacity = t < 1 ? t.toFixed(3) : ''
   },
 }
 
@@ -79,16 +81,26 @@ function Moment({
   children?: ReactNode
 }) {
   const { lang } = useLang()
-  const ref = useScrub<HTMLDivElement>({ variable: false, onChange: (p) => ref.current && ACTS[kind](ref.current, p) })
+  const last = useRef(0)
+  const ref = useScrub<HTMLDivElement>({
+    variable: false,
+    onChange: (p) => {
+      // the cloth catches the air as it starts to come out (ACTS.flag: from 0.12)
+      if (kind === 'flag' && last.current < 0.12 && p >= 0.12) sfx('flag', { from: rand(0, 4), length: 3.5, gain: 1.2, fadeOut: 1.5 })
+      last.current = p
+      if (ref.current) ACTS[kind](ref.current, p)
+    },
+  })
 
   return (
     <div className={`${sym.moment} grid grid-cols-1 gap-10 lg:items-center lg:gap-[5vw] ${cols}`}>
       <div className={flip ? 'lg:order-2' : undefined}>
         {/* in Tamil the title is the name: said once */}
         <p lang="ta" className={`reveal font-tamil ${sym.name}`}>{lang === 'ta' ? s.title : s.tamil}</p>
+        {s.also && <p className="reveal -mt-3 mb-6 font-tamil text-lg text-gold/80">{s.also}</p>}
         <div ref={ref} className={sym.scene}>
           {behind}
-          <figure className="group relative z-[2] border-y border-bone/20 bg-[rgb(var(--c-night-2))] py-4">
+          <figure className={`group relative z-[2] border-y border-bone/20 bg-[rgb(var(--c-night-2))] py-4 ${sym.frame}`}>
             {/* three elements, three jobs: the unfurl / iris on the wrapper,
                 the gate with its own clip, the image (and, over it, the flag as cloth) */}
             <div data-pic>
@@ -99,9 +111,10 @@ function Moment({
                   height={height}
                   alt={s.title}
                   sizes="(min-width: 1024px) 45vw, 90vw"
-                  className="block max-h-[65svh] w-full object-contain transition-[filter] duration-700 saturate-[0.75] group-hover:saturate-100"
+                  // the flag is the one place its four source colours are shown: never muted; the photographs are
+                  className={`block max-h-[65svh] w-full object-contain ${kind === 'flag' ? '' : 'transition-[filter] duration-700 saturate-[0.75] group-hover:saturate-100'}`}
                 />
-                {kind === 'flag' && <GlFlag className="saturate-[0.75] transition-[filter] duration-700 group-hover:saturate-100" />}
+                {kind === 'flag' && <GlFlag />}
               </div>
             </div>
             <figcaption className="flex items-center justify-between gap-3 px-1 pb-0.5 pt-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ash">
@@ -122,10 +135,10 @@ function Moment({
   )
 }
 
-// A landmark — the symbols of Tamil Eelam the site can source: the flag and the glory lily.
-// (The leopard and the coucal were shown here until no institutional source could be found for them:
-// their entries are still in data/narrative.ts.)
+// A landmark — the four symbols of Tamil Eelam: the flag, the leopard, the coucal, the glory lily.
+// (The leopard and the coucal were taken out for a while for want of an institutional source; the author asked for them back.)
 export default function ChSymboles() {
+  const placeRef = usePresence<HTMLElement>('land', 0.6)
   const { lang } = useLang()
   const s = symbols[lang]
   const ref = useReveal()
@@ -133,6 +146,7 @@ export default function ChSymboles() {
   return (
     <section
       id="symboles"
+      ref={placeRef}
       className="relative bg-night bg-[radial-gradient(110%_80%_at_85%_15%,rgb(var(--c-gold)/0.08),transparent_60%)]"
     >
       {/* a flag is cloth before it is an emblem: the fabric hangs behind them all */}
@@ -145,6 +159,12 @@ export default function ChSymboles() {
 
             {/* the flag — wide, like a flag, and the reader unfurls it */}
             <Moment kind="flag" s={s.flag} src="/symbols/flag.webp" width={1400} height={933} credit="Tamil Eelam" cols="max-w-[1200px] lg:grid-cols-[1.2fr_1fr]" />
+
+            {/* the animal — a tall picture, the text first */}
+            <Moment kind="flower" s={s.animal} src="/symbols/leopard.webp" width={927} height={1200} credit="C. J. Sharp · CC BY-SA 4.0" cols="max-w-[1200px] lg:grid-cols-[0.8fr_1.1fr]" flip />
+
+            {/* the bird */}
+            <Moment kind="flower" s={s.bird} src="/symbols/coucal.webp" width={1400} height={932} credit="C. J. Sharp · CC BY-SA 4.0" cols="max-w-[1200px] lg:grid-cols-[1.1fr_1fr]" />
 
             {/* the flower — its petals are already embers in the telling;
                 a few drift here for real, and close the chapter into the

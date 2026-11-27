@@ -7,8 +7,11 @@
 .opening { position: relative; isolation: isolate; overflow: hidden; background: rgb(var(--c-night)); }
 .frame {
   position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: 112px 9vw 26px;
-  background: radial-gradient(ellipse at 72% 46%, rgb(var(--c-blood) / .1), transparent 62%);
+  --wash: rgb(var(--c-blood) / .1);
+  background: radial-gradient(ellipse at 72% 46%, var(--wash), transparent 62%);
 }
+/* by day the land is lit by its lamps, not stained red */
+:global([data-theme="paper"]) .frame { --wash: rgb(var(--flag-yellow) / .16); }
 /* the sky the lights are drawn in: the first screen, whatever the height of the frame */
 .sky { position: absolute; top: 0; left: 0; width: 100%; height: 100svh; pointer-events: none; }
 
@@ -64,7 +67,7 @@
 
 /* ————— a phone, an upright tablet: the land of lamps above, the words below it ————— */
 @media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
-  .frame { padding: 0 24px 26px; background: radial-gradient(ellipse at 50% 26%, rgb(var(--c-blood) / .1), transparent 58%); }
+  .frame { padding: 0 24px 26px; background: radial-gradient(ellipse at 50% 26%, var(--wash), transparent 58%); }
   .copy { width: auto; margin-block: 0; padding: 47svh 0 0; }
   .whisper { margin-bottom: 18px; font-size: 8px; letter-spacing: .13em; color: rgb(var(--c-bone-dim)); }
   .title { line-height: 1.1; letter-spacing: -.025em; }

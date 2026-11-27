@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * The room of the disappeared: a wall of empty frames, and mothers who wait.
+ * A still room: the records office where the acts were stamped (and the
+ * room of the disappeared, a wall of empty frames, if it comes back).
  *
  * Nothing happens in it, and that is what it sounds like. The walls of a
  * still room resonate faintly at a few low pitches, and the air in it

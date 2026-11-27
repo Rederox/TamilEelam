@@ -101,8 +101,8 @@ void main() {
   float a = clamp(body * 0.48 + smokeLight + room, 0.0, 1.0) * uAlpha * mix(0.3, 1.0, uPhase);
 
   if (uPaper > 0.5) {
-    // by daylight the sky is a rust stain rising from the foot of the sheet
-    gl_FragColor = vec4(mix(vec3(0.48, 0.24, 0.13), vec3(0.35, 0.22, 0.12), b), a * 0.55);
+    // by daylight the firelight keeps its colour: red rising from the foot of the sheet, amber where it is strongest
+    gl_FragColor = vec4(col, a * 0.4); // light enough that the red 3 000 figure keeps 3:1 over it
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -249,7 +249,7 @@ void main() {
   vec3 col = mix(amber, cool, smoothstep(0.1, 0.9, vLife));
   float a = glow * vFade * uAlpha;
   if (uPaper > 0.5) {
-    gl_FragColor = vec4(vec3(0.48, 0.24, 0.13), glow * vFade * uAlpha * 0.4);
+    gl_FragColor = vec4(col, glow * vFade * uAlpha * 0.75);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -405,7 +405,8 @@ export default function GlJuillet({ alpha = 1, className = '' }: Props) {
 
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-[1] ${className}`}>
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      {/* lvh, not svh: once the phone's toolbar folds away the screen is taller than 100svh, and the glow stopped on a hard line above its bottom edge */}
+      <div className="sticky top-0 h-[100lvh] w-full overflow-hidden">
         <canvas key={`${theme}-${stillness}`} ref={canvasRef} className="block h-full w-full" />
       </div>
     </div>

@@ -5,7 +5,7 @@ import { useLang } from '@/context/LanguageContext'
 import { chapters } from '@/data/narrative'
 import { researchCopy } from '@/data/research'
 
-/** After the lamp, the story is over. What follows is shown like the story itself: four landmarks,
+/** Between Mullivaikkal and the dawn, shown like the story itself: four landmarks,
     each a whole chapter with its own title card, one after the other. (They were once folded behind
     their titles; the author wants them seen, not opened.) Each chapter keeps its id, so a link to one
     of them from anywhere on the page still lands on it. */

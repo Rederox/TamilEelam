@@ -178,6 +178,21 @@
 .city[data-lit='false'] .name { opacity: 0.45; }
 .city[data-lit='false']::before { opacity: 0; }
 .city[data-lit='false']::after { opacity: 0; transform: scaleX(0); }
+/* On paper a lit window is a name in ink over a flat of the flag's yellow, an
+   unlit one is still legible in amber; the sill's light is yellow, not a brown smudge. */
+.name::before {
+  content: '';
+  position: absolute;
+  inset: 50% -0.2em 4% -0.15em;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 2.4s var(--e-vigil);
+}
+:global([data-theme='paper']) .name::before { background: rgb(var(--flag-yellow)); }
+:global([data-theme='paper']) .city[data-lit='true'] .name { color: rgb(var(--c-bone)); }
+:global([data-theme='paper']) .city[data-lit='true'] .name::before { opacity: 1; }
+:global([data-theme='paper']) .city[data-lit='false'] .name { opacity: 0.78; }
+:global([data-theme='paper']) .city::before { background: radial-gradient(32% 100% at 30% 100%, rgb(var(--flag-yellow) / 0.3), rgb(var(--flag-yellow) / 0)); }
 
 /* The thread. Its box runs from the first flame's axis to the last one's, so
    in the drawing a column is one unit across and a row one unit down,
@@ -200,6 +215,9 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
+/* a 1px amber hairline half-transparent vanishes on the warm sheet */
+:global([data-theme='paper']) .thread { opacity: 0.9; }
+:global([data-theme='paper']) .thread path { stroke-width: 1.5; }
 .tall { --cols: 2; --rows: 4; }
 .wide { --cols: 4; --rows: 2; display: none; }
 @media (min-width: 640px) {

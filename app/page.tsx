@@ -4,6 +4,7 @@ import ProgressRail from '@/components/vigil/ProgressRail'
 import Lamp from '@/components/vigil/Lamp'
 import Ordeal from '@/components/vigil/Ordeal'
 import Resume from '@/components/vigil/Resume'
+import SoundNotice from '@/components/vigil/SoundNotice'
 import Letterbox from '@/components/vigil/Letterbox'
 import Rest from '@/components/vigil/Rest'
 import Reperes from '@/components/vigil/Reperes'
@@ -30,6 +31,8 @@ export default function Home() {
       <ProgressRail />
       {/* a reader who was here before is offered their place back, never moved */}
       <Resume />
+      {/* a first visit is told, once, before any sound: headphones on, your own volume */}
+      <SoundNotice />
       {/* the reader carries the lamp; the vignette is the dark beyond its reach */}
       <Lamp />
       {/* dust hanging in the room, seen only where the lamp finds it */}
@@ -57,15 +60,15 @@ export default function Home() {
         <Suspense><ChPromesse /></Suspense>
         <Suspense><ChJuillet /></Suspense>
         <Suspense><ChMullivaikkal /></Suspense>
-        <Suspense><ChAube /></Suspense>
-        {/* the story ends at the lamp. What follows it, before the credits, is there to be consulted:
-            the places, the symbols, the day of remembrance, a figure */}
+        {/* after Mullivaikkal, the landmarks (the places, the symbols, the day of remembrance, a figure),
+            then the dawn, then the lamp the reader lights, then the credits (Epilogue) */}
         <Suspense>
           <Epilogue>
             <Reperes items={{
               patrie: <Suspense><ChPatrie /></Suspense>, symboles: <Suspense><ChSymboles /></Suspense>,
               maaveerar: <Suspense><ChMaaveerar /></Suspense>, prabhakaran: <Suspense><ChPrabhakaran /></Suspense>,
             }} />
+            <Suspense><ChAube /></Suspense>
           </Epilogue>
         </Suspense>
       </main>

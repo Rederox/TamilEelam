@@ -40,7 +40,8 @@
   --cloth: color-mix(in srgb, rgb(var(--c-bone)) 52%, rgb(var(--ground)));
   --slate: color-mix(in srgb, rgb(var(--c-bone)) 82%, rgb(var(--ground)));
   --old: color-mix(in srgb, color-mix(in srgb, rgb(var(--c-ember)), rgb(var(--c-gold)) 60%) 46%, rgb(var(--c-ash)));
-  --new: color-mix(in srgb, rgb(var(--c-gold)) 24%, rgb(var(--ground)));
+  /* new pale oak: at 24% the rebuilt shelves vanished into the sheet */
+  --new: color-mix(in srgb, rgb(var(--c-gold)) 55%, rgb(var(--ground)));
   --back: rgb(var(--c-soot));
   --mark: rgb(var(--c-bone) / 0.16);
   --mark-top: rgb(var(--c-bone) / 0.06);

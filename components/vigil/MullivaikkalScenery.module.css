@@ -36,7 +36,7 @@
   .sequence :global(.mv-passage) > div > svg { width: 72px; height: 60px; }
   .sequence :global(.mv-passage) { padding-top: 24px; }
 }
-:global(html[data-theme="paper"]) .seaFallback { background: linear-gradient(#b4a58b, #d0bea0 34%, #968871 35%, #766c5c); }
+:global(html[data-theme="paper"]) .seaFallback { background: linear-gradient(#cfd6dc, #e4e1da 34%, #86aab0 35%, #c9b48f 44%, #e3c8a0); }
 @media (max-width: 1023px) and (max-height: 450px) {
   .sequence :global(.mv-passage) > div:has(svg) { display: none; }
   .sequence :global(.mv-passage) h3 { font-size: 24px; }
@@ -83,9 +83,17 @@
 @keyframes emberUnderline { 0%, 100% { opacity: .45; transform: scaleX(.78); } 50% { opacity: 1; transform: scaleX(1); } }
 :global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="2"][data-active="true"]) h3,
 :global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="6"][data-active="true"]) h3,
-:global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="7"][data-active="true"]) h3 { color: rgb(var(--c-ember)); text-shadow: none; }
+:global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="7"][data-active="true"]) h3,
+:global(html[data-theme="paper"]) .sequence :global(.mv-passage) :global(.text-ember) { color: rgb(var(--c-blood)); text-shadow: none; }
+/* by day the shore is bright and coloured: the words beside it need more of the page under them (4.5:1 for the deep red) */
+@media (min-width: 1024px) {
+  :global(html[data-theme="paper"]) .seaShade { background: linear-gradient(90deg, rgb(var(--ch-void) / .05) 15%, rgb(var(--ch-void) / .5) 38%, rgb(var(--ch-void) / .84) 48%, rgb(var(--ch-void) / .88)), linear-gradient(0deg, rgb(var(--ch-void) / .6), transparent 30%, transparent 76%, rgb(var(--ch-void))); }
+}
+/* on the chapter's darker stock the amber gold falls under 4.5:1: the kanji's own umber instead */
 :global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="4"][data-active="true"]) h3,
-:global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="9"][data-active="true"]) h3 { color: rgb(var(--c-gold)); text-shadow: none; }
+:global(html[data-theme="paper"]) .sequence[data-quiet="false"] :global(.mv-passage[data-scene="9"][data-active="true"]) h3 { color: rgb(var(--ch-clay-2)); text-shadow: none; }
+:global(html[data-theme="paper"]) .sequence :global(.mv-passage[data-active="true"]) > p:first-child,
+:global(html[data-theme="paper"]) .sequence :global(.mv-passage) :is(:global(.text-gold), :global(.text-flame)) { color: rgb(var(--ch-clay-2)); }
 @media (prefers-reduced-motion: reduce) {
   .sequence :global(.mv-passage) h3 { transition: none; text-shadow: none !important; }
   .sequence :global(.mv-passage) h3::after { display: none !important; }

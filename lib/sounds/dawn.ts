@@ -3,7 +3,8 @@
 /**
  * Dawn: the day after, as it comes up over the diaspora and the long search.
  *
- * A forest in Tamil Nadu at first light, recorded. Now and then over it the
+ * A tropical forest at first light, recorded. Now and then over it the
+ * magpie robin, the dawn singer of every garden in the north, and the
  * koel, *kuyil*, every Tamil morning's voice, calling in rising pairs from
  * one side or the other; and far off, a temple where a bell is being rung
  * for the morning puja.
@@ -51,6 +52,24 @@ export const dawnLayer: Layer = {
       })
     }
     kit.later(koel, rand(3000, 7000))
+
+    // the magpie robin: a few phrases of its song, from a branch nearby
+    const robin = () => {
+      kit.sample('robin.mp3').then((buf) => {
+        if (buf && level() > 0.2) {
+          const length = rand(5, 9)
+          excerpt(kit, placed(kit, far.node, rand(-0.6, 0.6), 0.2), buf, {
+            from: rand(0, buf.duration - length),
+            length,
+            gain: rand(0.3, 0.45),
+            fadeIn: 0.3,
+            fadeOut: 1,
+          })
+        }
+        kit.later(robin, rand(14000, 26000))
+      })
+    }
+    kit.later(robin, rand(1500, 4000))
 
     // the temple: far enough that only the ring of the bell carries
     const temple = audio.createBiquadFilter()

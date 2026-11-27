@@ -133,11 +133,12 @@ void main() {
   col += gold * onBand * pip * (0.20 + 0.55 * fall * uFlicker);
 
   if (uPaper > 0.5) {
-    float ink = 1.0 - clamp(wrap * 0.8 + ring * 0.4, 0.0, 1.0);
-    gl_FragColor = vec4(vec3(0.169, 0.129, 0.094), ink * 0.70);
-  } else {
-    gl_FragColor = vec4(col, 1.0);
+    // by daylight the clay keeps its own colour: lit from above, its shadow side umber, never grey
+    float day = max((dot(N, normalize(vec3(-0.3, 0.8, 0.5))) + 0.45) / 1.45, 0.0);
+    col = mix(vec3(0.290, 0.133, 0.051), warm, day) + warm * sheen * 0.6;
+    col += gold * onBand * pip * 0.45;
   }
+  gl_FragColor = vec4(col, 1.0);
 }
 `
 
@@ -146,14 +147,12 @@ const OIL_FRAG = /* glsl */ `
 precision mediump float;
 varying vec3 vLocal;
 uniform float uFlicker;
-uniform float uPaper;
 void main() {
   float r = length(vLocal.xz) / 0.40;
   // darker at the rim where the clay shades it, bright under the wick
   float lit = (1.0 - smoothstep(0.35, 1.0, r)) * uFlicker;
   vec3 oil = mix(vec3(0.192, 0.106, 0.043), vec3(0.867, 0.596, 0.212), lit);
-  float a = uPaper > 0.5 ? 0.35 : 1.0;
-  gl_FragColor = vec4(uPaper > 0.5 ? vec3(0.271, 0.208, 0.145) : oil, a);
+  gl_FragColor = vec4(oil, 1.0);
 }
 `
 const OIL_VERT = /* glsl */ `
@@ -246,7 +245,6 @@ export default function GlVilakku({
       const mat = new three.ShaderMaterial({
         vertexShader: VERT,
         fragmentShader: FRAG,
-        transparent: paper,
         side: three.DoubleSide,
         uniforms: {
           uPaper: { value: paper ? 1 : 0 },
@@ -262,8 +260,7 @@ export default function GlVilakku({
       const oilMat = new three.ShaderMaterial({
         vertexShader: OIL_VERT,
         fragmentShader: OIL_FRAG,
-        transparent: paper,
-        uniforms: { uFlicker: { value: 1 }, uPaper: { value: paper ? 1 : 0 } },
+        uniforms: { uFlicker: { value: 1 } },
       })
       const oil = new three.Mesh(oilGeo, oilMat)
       oil.position.y = OIL_Y

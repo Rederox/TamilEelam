@@ -135,12 +135,14 @@ void main() {
     * smoothstep(${f(HALO)}, ${f(HALO * 0.4)}, r) * burn;
 
   // graded like everything else, but as light: what the grade makes of it, less what it makes of the dark
-  vec3 dark = shoreGrade(vec3(0.0));
   if (uPaper > 0.5) {
-    // light is ink there: laid over the page, not added to it, and the bloom all but left out
-    float a = clamp((shoreGrade(flame + SHORE_LAMP * halo * 0.15) - dark).g / (shoreGrade(vec3(1.0)) - dark).g, 0.0, 1.0);
-    gl_FragColor = vec4(shoreGrade(vec3(1.0)) * a, a);
+    // by day light added to the sand would only whiten it: the flame and a little of its bloom are laid over it, in the flag's yellow
+    vec3 light = flame + SHORE_LAMP * halo * 1.4;
+    float top = max(light.r, light.g);
+    float a = clamp(top * 2.4, 0.0, 1.0);
+    gl_FragColor = vec4(mix(clamp(light / max(top, 1e-3), 0.0, 1.0), vec3(1.0, 0.83, 0.0), 0.5) * a, a);
   } else {
+    vec3 dark = shoreGrade(vec3(0.0));
     float air = (shoreFog(vec3(1.0), vWick) - shoreFog(vec3(0.0), vWick)).g;
     gl_FragColor = vec4(shoreGrade((flame + SHORE_LAMP * halo) * air) - dark, 0.0);
   }

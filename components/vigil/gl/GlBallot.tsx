@@ -121,7 +121,8 @@ export default function GlBallot({ progress, slips, className = '' }: { progress
       sun.shadow.blurSamples = 12
       sun.shadow.bias = -0.0004
       sun.shadow.normalBias = 0.0025
-      scene.add(sun, sun.target, new three.HemisphereLight(0xc3cedb, 0x3a3128, 1.5))
+      // (by day the room is the sheet: a blue sky lit the shadow on the cream page a cold grey)
+      scene.add(sun, sun.target, new three.HemisphereLight(paper ? 0xddd3c3 : 0xc3cedb, 0x3a3128, 1.5))
 
       const wood = new three.MeshStandardMaterial()
       wood.onBeforeCompile = (shader) => {
@@ -211,7 +212,7 @@ export default function GlBallot({ progress, slips, className = '' }: { progress
       }
 
       // what it stands on
-      const ground = new three.MeshStandardMaterial({ color: paper ? 0xcfc8ba : 0x39332c, roughness: 0.93, transparent: true })
+      const ground = new three.MeshStandardMaterial({ color: paper ? 0xd6cab4 : 0x39332c, roughness: 0.93, transparent: true })
       ground.onBeforeCompile = (shader) => {
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vTable;')
@@ -276,5 +277,6 @@ export default function GlBallot({ progress, slips, className = '' }: { progress
   }, [paper, stillness, progress, slips])
 
   if (stillness) return null
-  return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none absolute ${className}`} />
+  // a new canvas with each theme: mountGL gives the old one's context back for good when the scene is rebuilt
+  return <canvas key={theme} ref={canvasRef} aria-hidden="true" className={`pointer-events-none absolute ${className}`} />
 }

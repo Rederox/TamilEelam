@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 import type { Lang } from '@/data/events'
 import { loadLang } from '@/data/lang'
 import { translations, type TranslationKey } from '@/data/translations'
@@ -32,10 +32,27 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     loadLang(next).then(() => {
       // (the reader may have asked for another one meanwhile)
       if (wanted.current !== next) return
+      // Where the reader is: which chapter is under the middle of the screen, and how far into it. The texts of two
+      // languages are not the same length, and not every browser holds the page still when what is above the reader
+      // changes height (Safari does not): without this a change of language throws them into another scene.
+      const mid = window.innerHeight / 2
+      const el = Array.from(document.querySelectorAll<HTMLElement>('main section[id], footer[id]')).reverse().find((s) => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid })
+      place.current = el ? { el, into: (mid - el.getBoundingClientRect().top) / el.offsetHeight } : null
       setLangState(next)
       document.documentElement.lang = next
     }, () => {})
   }, [])
+
+  // …and put back there once the new texts are laid out, before anything is painted
+  const place = useRef<{ el: HTMLElement; into: number } | null>(null)
+  useLayoutEffect(() => {
+    const p = place.current
+    place.current = null
+    if (!p || !p.el.isConnected) return
+    const r = p.el.getBoundingClientRect()
+    const off = r.top + p.into * r.height - window.innerHeight / 2
+    if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: 'instant' })
+  }, [lang])
 
   useEffect(() => {
     try {

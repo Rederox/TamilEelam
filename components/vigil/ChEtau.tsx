@@ -6,6 +6,8 @@ import { events } from '@/data/events'
 import { experience } from '@/data/experience'
 import { vigil } from '@/data/narrative'
 import { useOrdeal } from '@/hooks/useOrdeal'
+import { usePresence } from '@/hooks/usePresence'
+import { rand, sfx } from '@/lib/sfx'
 import { useReveal } from '@/hooks/useReveal'
 import { useScrub } from '@/hooks/useScrub'
 import Air from './Air'
@@ -31,6 +33,7 @@ export default function ChEtau() {
   const v = vigil[lang]
   const ref = useReveal()
   const ordealRef = useOrdeal<HTMLElement>(0.5)
+  const roomRef = usePresence<HTMLElement>('absence', 0.8)
   // rest 0.5: without motion the walls stand nearly shut, the room as it ends up
   const jawsRef = useScrub<HTMLDivElement>({ rest: 0.5 })
   const [open, setOpen] = useState<number | null>(null)
@@ -55,6 +58,12 @@ export default function ChEtau() {
           free = now + wait + BEAT
           el.style.setProperty('--d', `${Math.round(wait)}ms`)
           el.classList.add('in')
+          // heard on the same clock as Etau.module.css: set down, typed a character every 60ms from 1.5s, stamped at 3.47s
+          const d = wait / 1000
+          const typed = Number(el.querySelector<HTMLElement>('[style*="--n"]')?.style.getPropertyValue('--n')) || 0
+          sfx('paper', { at: d + 0.2, gain: 2.5 })
+          if (typed) sfx('typewriter', { at: d + 1.5, from: rand(0.5, Math.max(0.6, 13 - typed * 0.06)), length: typed * 0.06, gain: 1.4, fadeOut: 0.05 })
+          sfx('stamp', { at: d + 3.47, length: 0.45, gain: 2 })
           io.unobserve(el)
         })
       },
@@ -69,7 +78,7 @@ export default function ChEtau() {
   }, [])
 
   return (
-    <section id="etau" suppressHydrationWarning ref={ordealRef} className="relative bg-gradient-to-b from-night via-[rgb(var(--ch-cold))] to-night">
+    <section id="etau" suppressHydrationWarning ref={(el) => { ordealRef.current = el; roomRef.current = el }} className="relative bg-gradient-to-b from-night via-[rgb(var(--ch-cold))] to-night">
       {/* archive dust in a cold shaft of light: the air of a records room */}
       <Air kind="motes" intensity={0.7} warmth={0.12} />
       <div className="relative z-[2]">

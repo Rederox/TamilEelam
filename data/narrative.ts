@@ -9,7 +9,7 @@ import type { Lang } from './events'
 export interface ChapterMeta {
   id: string
   num: string
-  /** a landmark set after the epilogue, to be consulted: not a chapter of the story */
+  /** one of the four landmarks gathered under « Repères » (Reperes.tsx), between Mullivaikkal and the dawn */
   annex?: boolean
   years: Record<Lang, string>
   kicker: Record<Lang, string>
@@ -170,33 +170,8 @@ export const chapters: ChapterMeta[] = [
     "tamilGhost": "முள்ளிவாய்க்கால்"
   },
   {
-    "id": "aube",
-    "num": "VII",
-    "years": {
-      "fr": "1983 — demain",
-      "en": "1983 — tomorrow",
-      "ta": "1983 — நாளை"
-    },
-    "kicker": {
-      "fr": "La flamme portée ailleurs",
-      "en": "The flame carried elsewhere",
-      "ta": "சுடர் வேறிடம் சுமக்கப்படுகிறது"
-    },
-    "title": {
-      "fr": "L'aube",
-      "en": "The dawn",
-      "ta": "விடியல்"
-    },
-    "titleAccent": {
-      "fr": "en diaspora.",
-      "en": "in diaspora.",
-      "ta": "புலம்பெயர்வில்."
-    },
-    "tamilGhost": "புலம்பெயர்வு"
-  },
-  {
     "id": "patrie",
-    "num": "i",
+    "num": "VII",
     annex: true,
     "years": {
       "fr": "Depuis toujours",
@@ -222,7 +197,7 @@ export const chapters: ChapterMeta[] = [
   },
   {
     "id": "symboles",
-    "num": "ii",
+    "num": "VIII",
     annex: true,
     "years": {
       "fr": "1977 — aujourd'hui",
@@ -248,7 +223,7 @@ export const chapters: ChapterMeta[] = [
   },
   {
     id: 'maaveerar',
-    num: 'iii',
+    num: 'IX',
     annex: true,
     years: { fr: '27 novembre · depuis 1989', en: '27 November · since 1989', ta: 'நவம்பர் 27 · 1989 முதல்' },
     kicker: { fr: 'Une date, des noms, des familles', en: 'A date, names, families', ta: 'ஒரு நாள், பெயர்கள், குடும்பங்கள்' },
@@ -258,13 +233,38 @@ export const chapters: ChapterMeta[] = [
   },
   {
     id: 'prabhakaran',
-    num: 'iv',
+    num: 'X',
     annex: true,
     years: { fr: '1954 — 2009', en: '1954 — 2009', ta: '1954 — 2009' },
     kicker: { fr: 'Un parcours au cœur de la guerre', en: 'A life at the centre of the war', ta: 'போரின் மையத்தில் ஒரு வாழ்க்கை' },
     title: { fr: 'Qui était', en: 'Who was', ta: 'யார் இந்த' },
     titleAccent: { fr: 'Prabhakaran ?', en: 'Prabhakaran?', ta: 'பிரபாகரன்?' },
     tamilGhost: 'பிரபாகரன்',
+  },
+  {
+    "id": "aube",
+    "num": "XI",
+    "years": {
+      "fr": "1983 — demain",
+      "en": "1983 — tomorrow",
+      "ta": "1983 — நாளை"
+    },
+    "kicker": {
+      "fr": "La flamme portée ailleurs",
+      "en": "The flame carried elsewhere",
+      "ta": "சுடர் வேறிடம் சுமக்கப்படுகிறது"
+    },
+    "title": {
+      "fr": "L'aube",
+      "en": "The dawn",
+      "ta": "விடியல்"
+    },
+    "titleAccent": {
+      "fr": "en diaspora.",
+      "en": "in diaspora.",
+      "ta": "புலம்பெயர்வில்."
+    },
+    "tamilGhost": "புலம்பெயர்வு"
   },
 ]
 
@@ -341,9 +341,9 @@ export const mvScenes: Record<Lang, {
     "kanji": "Dans la pénurie, le kanji — une bouillie de riz claire — devient un repas de survie. Ce goût restera dans la mémoire des survivants.",
     "silence": "L’accès indépendant au terrain est fortement restreint. Pourtant, des soignants, des habitants et des humanitaires font parvenir des informations.",
     "silenceSub": "L’ONU décrira ensuite son propre échec systémique.",
-    "countLabel": "Le Panel de 2011 évoque des sources crédibles estimant jusqu’à 40 000 morts civils dans les derniers mois de la guerre. Le nombre exact reste à établir.",
-    "countSuffix": "Une estimation. Pas un bilan définitif.",
-    "countSource": "ONU · Panel d’experts, 2011 · § 137",
+    "countLabel": "Entre 40 000 et 70 000 morts civils dans les derniers mois de la guerre. Le Panel de l’ONU de 2011 retient des estimations crédibles allant jusqu’à 40 000 ; l’examen interne de l’ONU de 2012 évoque plus de 70 000 personnes manquantes. Le nombre exact reste à établir.",
+    "countSuffix": "Des estimations. Pas un bilan définitif.",
+    "countSource": "ONU · Panel d’experts, 2011 · § 137 — Examen interne, 2012",
     "naming": "Le génocide des Tamouls. Une mémoire. Une demande de justice.",
     "dayLine": "Chaque 18 mai, des familles partagent à nouveau le kanji.",
     "daySub": "Le même goût. La même mémoire. Pour qu'aucun d'eux ne soit oublié."
@@ -358,9 +358,9 @@ export const mvScenes: Record<Lang, {
     "kanji": "In scarcity, kanji — a thin rice gruel — became a meal of survival. Its taste remains in survivors’ memory.",
     "silence": "Independent access to the area was severely restricted. Yet medical workers, residents and aid workers sent information out.",
     "silenceSub": "The UN would later describe its own systemic failure.",
-    "countLabel": "The 2011 Panel cited credible sources estimating as many as 40,000 civilian deaths in the war’s final months. The exact number remains to be established.",
-    "countSuffix": "An estimate. Not a definitive toll.",
-    "countSource": "UN · Panel of Experts, 2011 · § 137",
+    "countLabel": "Between 40,000 and 70,000 civilian deaths in the war’s final months. The 2011 UN Panel cited credible estimates of as many as 40,000; the UN’s 2012 internal review refers to more than 70,000 people unaccounted for. The exact number remains to be established.",
+    "countSuffix": "Estimates. Not a definitive toll.",
+    "countSource": "UN · Panel of Experts, 2011 · § 137 — Internal Review, 2012",
     "naming": "The Tamil genocide. A memory. A demand for justice.",
     "dayLine": "Every 18 May, families share kanji again.",
     "daySub": "The same taste. The same memory. So that not one of them is forgotten."
@@ -375,9 +375,9 @@ export const mvScenes: Record<Lang, {
     "kanji": "பற்றாக்குறையில் கஞ்சி உயிர்காக்கும் உணவானது. அதன் சுவை உயிர்பிழைத்தவர்களின் நினைவில் நிலைக்கிறது.",
     "silence": "சுயாதீன அணுகல் கடுமையாகக் கட்டுப்படுத்தப்பட்டது. இருந்தும் மருத்துவர்கள், மக்கள், மனிதாபிமானப் பணியாளர்கள் தகவல்களை வெளியே அனுப்பினர்.",
     "silenceSub": "பின்னர் ஐ.நா. தன்னுடைய அமைப்புரீதியான தோல்வியை விவரித்தது.",
-    "countLabel": "2011 குழு இறுதி மாதங்களில் 40,000 வரை பொதுமக்கள் இறந்திருக்கலாம் என்ற நம்பகமான மதிப்பீடுகளைக் குறிப்பிட்டது. சரியான எண்ணிக்கை இன்னும் நிறுவப்பட வேண்டும்.",
-    "countSuffix": "ஒரு மதிப்பீடு. இறுதி எண்ணிக்கை அல்ல.",
-    "countSource": "ஐ.நா. · நிபுணர் குழு, 2011 · § 137",
+    "countLabel": "போரின் இறுதி மாதங்களில் 40,000 முதல் 70,000 வரை பொதுமக்கள் கொல்லப்பட்டனர். 2011 ஐ.நா. குழு 40,000 வரை என்ற நம்பகமான மதிப்பீடுகளைக் குறிப்பிட்டது; 2012 ஐ.நா. உள்ளக மீளாய்வு 70,000-க்கும் மேற்பட்டோர் கணக்கில் இல்லை என்கிறது. சரியான எண்ணிக்கை இன்னும் நிறுவப்பட வேண்டும்.",
+    "countSuffix": "மதிப்பீடுகள். இறுதி எண்ணிக்கை அல்ல.",
+    "countSource": "ஐ.நா. · நிபுணர் குழு, 2011 · § 137 — உள்ளக மீளாய்வு, 2012",
     "naming": "தமிழர் இனப்படுகொலை. ஒரு நினைவு. நீதிக்கான கோரிக்கை.",
     "dayLine": "ஒவ்வொரு மே 18-இலும் குடும்பங்கள் மீண்டும் கஞ்சியைப் பகிர்கின்றன.",
     "daySub": "அதே சுவை. அதே நினைவு. அவர்களில் ஒருவரும் மறக்கப்படாமல் இருக்க."
@@ -388,6 +388,8 @@ export const mvScenes: Record<Lang, {
 export interface SymbolEntry {
   title: string
   tamil: string
+  /** another name it goes by, shown just under the first */
+  also?: string
   text: string
 }
 export const symbols: Record<Lang, {
@@ -398,7 +400,7 @@ export const symbols: Record<Lang, {
   flower: SymbolEntry
 }> = {
   "fr": {
-    "lede": "Une nation sans État garde ses symboles comme on garde une flamme. Le drapeau, la fleur : chacun raconte d'où l'on vient, et ce qu'on a promis de ne pas oublier.",
+    "lede": "Une nation sans État garde ses symboles comme on garde une flamme. Le drapeau, l'animal, l'oiseau, la fleur : chacun raconte d'où l'on vient, et ce qu'on a promis de ne pas oublier.",
     "flag": {
       "title": "Le drapeau",
       "tamil": "தேசியக் கொடி",
@@ -415,13 +417,14 @@ export const symbols: Record<Lang, {
       "text": "Le grand coucal — chembothu — porte un plumage sombre et des ailes cuivrées. Dans cette évocation du pays, il rappelle les jardins et les paysages sonores du quotidien : ce que l’on reconnaît avant même de le nommer."
     },
     "flower": {
-      "title": "Le kaarthigai poo",
-      "tamil": "கார்த்திகைப் பூ",
-      "text": "Le kaarthigai poo, ou Gloriosa superba, accompagne la mémoire tamoule et le Maaveerar Naal. Ses pétales retournés évoquent des flammes. Ici, la fleur relie le vivant et le souvenir : quelque chose de fragile que l’on continue de porter."
+      "title": "Le chenkaanthal",
+      "tamil": "செங்காந்தள்",
+      "also": "கார்த்திகைப் பூ · kaarthigai poo",
+      "text": "Le chenkaanthal, aussi appelé kaarthigai poo (Gloriosa superba), accompagne la mémoire tamoule et le Maaveerar Naal. Ses pétales retournés évoquent des flammes. Ici, la fleur relie le vivant et le souvenir : quelque chose de fragile que l’on continue de porter."
     }
   },
   "en": {
-    "lede": "A nation without a state keeps its symbols the way one keeps a flame. The flag, the flower: each tells where we come from, and what we promised not to forget.",
+    "lede": "A nation without a state keeps its symbols the way one keeps a flame. The flag, the animal, the bird, the flower: each tells where we come from, and what we promised not to forget.",
     "flag": {
       "title": "The flag",
       "tamil": "தேசியக் கொடி",
@@ -438,13 +441,14 @@ export const symbols: Record<Lang, {
       "text": "The greater coucal — chembothu — has dark plumage and copper-coloured wings. In this evocation of home, it recalls gardens and everyday sounds: things recognised before they are named."
     },
     "flower": {
-      "title": "The kaarthigai flower",
-      "tamil": "கார்த்திகைப் பூ",
-      "text": "Kaarthigai poo, or Gloriosa superba, accompanies Tamil remembrance and Maaveerar Naal. Its recurved petals evoke flames. Here the flower connects life and memory: something fragile that people continue to carry."
+      "title": "The chenkaanthal",
+      "tamil": "செங்காந்தள்",
+      "also": "கார்த்திகைப் பூ · kaarthigai poo",
+      "text": "The chenkaanthal, also called kaarthigai poo (Gloriosa superba), accompanies Tamil remembrance and Maaveerar Naal. Its recurved petals evoke flames. Here the flower connects life and memory: something fragile that people continue to carry."
     }
   },
   "ta": {
-    "lede": "அரசில்லாத ஒரு தேசம் தன் சின்னங்களை ஒரு சுடரைப் போலக் காக்கிறது. கொடி, பூ — ஒவ்வொன்றும் நாம் எங்கிருந்து வந்தோம், எதை மறக்கமாட்டோம் என்று சொல்கிறது.",
+    "lede": "அரசில்லாத ஒரு தேசம் தன் சின்னங்களை ஒரு சுடரைப் போலக் காக்கிறது. கொடி, விலங்கு, பறவை, பூ — ஒவ்வொன்றும் நாம் எங்கிருந்து வந்தோம், எதை மறக்கமாட்டோம் என்று சொல்கிறது.",
     "flag": {
       "title": "கொடி",
       "tamil": "தேசியக் கொடி",
@@ -461,9 +465,10 @@ export const symbols: Record<Lang, {
       "text": "செம்போத்து கருமையான உடலும் செம்புநிற இறக்கைகளும் கொண்டது. தாயகத்தின் இந்த நினைவூட்டலில் அது தோட்டங்களையும் அன்றாட ஒலிகளையும் நினைவுபடுத்துகிறது."
     },
     "flower": {
-      "title": "கார்த்திகைப் பூ",
-      "tamil": "கார்த்திகைப் பூ",
-      "text": "கார்த்திகைப் பூ, Gloriosa superba, தமிழ் நினைவேந்தலுடனும் மாவீரர் நாளுடனும் இணைகிறது. அதன் வளைந்த இதழ்கள் சுடர்களை நினைவூட்டுகின்றன. இங்கு மலர் வாழ்வையும் நினைவையும் இணைக்கிறது."
+      "title": "செங்காந்தள்",
+      "tamil": "செங்காந்தள்",
+      "also": "கார்த்திகைப் பூ",
+      "text": "செங்காந்தள் — கார்த்திகைப் பூ, Gloriosa superba — தமிழ் நினைவேந்தலுடனும் மாவீரர் நாளுடனும் இணைகிறது. அதன் வளைந்த இதழ்கள் சுடர்களை நினைவூட்டுகின்றன. இங்கு மலர் வாழ்வையும் நினைவையும் இணைக்கிறது."
     }
   }
 }

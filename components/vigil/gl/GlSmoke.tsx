@@ -257,20 +257,21 @@ void main() {
   a = max(a, win * 0.85);
 
   if (uPaper > 0.5) {
-    // a wash of lamp-black creeping up the sheet, warmer where the fire was;
-    // the city an ink silhouette, its fires a rust stain over the roofs
-    vec3 wash = mix(vec3(0.263, 0.220, 0.176), vec3(0.40, 0.22, 0.12), fire * 0.8);
-    vec3 rust = vec3(0.478, 0.184, 0.110);
+    // a wash of lamp-black creeping up the sheet, lit from inside where the fire is;
+    // the city an ink silhouette, its fires red and yellow over the roofs and in the windows
+    vec3 yellow = vec3(1.0, 0.831, 0.0);
     vec3 ink = vec3(0.169, 0.129, 0.094);
+    vec3 wash = mix(vec3(0.263, 0.220, 0.176), mix(ember, amber, 0.35), fire * 0.8);
     float pa = (pow(m, 1.4) * 0.55 + sp * 0.3) * uAlpha;
-    wash = mix(wash, rust, clamp(horizon * 0.6 + lick, 0.0, 1.0));
-    pa = max(pa, (horizon * 0.25 + lick * 0.55) * uAlpha);
+    wash = mix(wash, ember, clamp(horizon * 0.8, 0.0, 1.0));
+    wash = mix(wash, mix(ember, yellow, fn), lick);
+    pa = max(pa, (horizon * 0.4 + lick * 0.9) * uAlpha);
     wash = mix(wash, ink, behind * 0.45);
     pa = max(pa, behind * 0.42);
     wash = mix(wash, ink, inside);
     pa = mix(pa, 0.82, inside);
-    wash = mix(wash, rust, win);
-    pa = max(pa, win * 0.7);
+    wash = mix(wash, mix(ember, yellow, 0.5), win);
+    pa = max(pa, win * 0.9);
     gl_FragColor = vec4(wash, pa);
   } else {
     gl_FragColor = vec4(col, a);

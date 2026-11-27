@@ -106,8 +106,12 @@ void main() {
   vec3 col = mix(vec3(1.0, 0.62, 0.2), vec3(1.0, 0.82, 0.46), heart * 0.7 + vNear * 0.3);
   float a = (heart * mix(1.0, 0.26, vNear) + glow * mix(1.0, 0.5, vNear)) * vAlpha;
   if (uPaper > 0.5) {
-    // on the sheet the lights are grains of ink
-    gl_FragColor = vec4(vec3(0.42, 0.13, 0.1), a * 0.8);
+    // on the sheet a lamp is flag yellow laid flat; only the land keeps an amber heart, so it holds on white
+    // and no dark speck passes behind the words; the ones that come near are soft washes
+    float core = (1.0 - smoothstep(0.0, 0.36, d)) * (1.0 - smoothstep(0.0, 0.08, vNear));
+    vec3 ink = mix(vec3(1.0, 0.831, 0.0), vec3(0.541, 0.376, 0.0), core);
+    float edge = 1.0 - smoothstep(mix(0.62, 0.0, vNear), 1.0, d);
+    gl_FragColor = vec4(ink, edge * mix(1.0, 0.25, sqrt(vNear)) * vAlpha);
   } else {
     gl_FragColor = vec4(col * a, a);
   }
@@ -213,5 +217,6 @@ export default function GlDiaspora({ progress }: { progress: MutableRefObject<nu
   }, [paper, stillness, progress])
 
   if (stillness) return null
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+  // a new canvas with each theme: mountGL gives the old one's context back for good when the scene is rebuilt
+  return <canvas key={theme} ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 }

@@ -66,7 +66,7 @@ export default function GlShore({ film }: { film: MutableRefObject<Film> }) {
       const lights = Array.from({ length: MAX_LIGHTS }, () => new three.Vector4())
       const ctx: ShoreContext = {
         uniforms: {
-          uTime: { value: 0 }, uPaper: { value: paper ? 1 : 0 }, uLights: { value: lights }, uFlash: { value: new three.Vector4(-1, 0, 0, 0) },
+          uTime: { value: 0 }, uPaper: { value: paper ? 1 : 0 }, uLights: { value: lights }, uFlash: { value: new three.Vector4(-1, 0, 0, 0) }, uShade: { value: new three.Vector4(-1, 0.26, 0, 1) },
           uNarrow: { value: 0 }, uAgitation: { value: 0 }, uCalm: { value: 0 }, uGlow: { value: 0 }, uBlood: { value: 0 },
         },
         lights,
@@ -130,5 +130,6 @@ export default function GlShore({ film }: { film: MutableRefObject<Film> }) {
   }, [paper, stillness, film])
 
   if (stillness) return null
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+  // a new canvas with each theme: mountGL gives the old one's context back for good when the scene is rebuilt
+  return <canvas key={theme} ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 }

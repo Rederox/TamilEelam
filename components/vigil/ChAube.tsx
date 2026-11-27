@@ -17,7 +17,6 @@ import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
 import { ChBody, Caption, Prose } from './blocks'
 import { Spoken } from './Voice'
-import MaaveerarLamps from './MaaveerarLamps'
 import Flame from './Flame'
 
 const cities = ['Toronto', 'London', 'Paris', 'Zurich', 'Oslo', 'Sydney', 'Chennai', 'Berlin']
@@ -179,8 +178,8 @@ export default function ChAube() {
               <Cities />
             </div>
             <div className="mt-16 grid max-w-[1200px] gap-12 lg:grid-cols-2 lg:gap-20">
-              <div className="reveal"><Caption>{events[11].title[lang]}</Caption><Prose><p>{events[11].detail[lang]}</p></Prose></div>
-              <div className="reveal d1"><Caption>{events[15].title[lang]} · 27.11</Caption><Prose><p>{events[15].detail[lang]}</p></Prose></div>
+              <div className="reveal"><Caption>{events[11].title[lang]}</Caption><Prose className="max-w-[62ch]"><p>{events[11].detail[lang]}</p></Prose></div>
+              <div className="reveal d1"><Caption>{events[15].title[lang]} · 27.11</Caption><Prose className="max-w-[62ch]"><p>{events[15].detail[lang]}</p></Prose></div>
             </div>
             <div className="reveal mt-24 max-w-[1200px]">
               <Spoken as="h3" text={experience.justice[lang]} className={`lang-title ${styles.justice} mb-12 max-w-[20ch] font-display text-[clamp(30px,4vw,52px)] font-light leading-tight`} />
@@ -192,15 +191,12 @@ export default function ChAube() {
                     <a href={sources[item.source].href} target="_blank" rel="noopener noreferrer" className={`${styles.arrive} mt-0.5 block w-fit py-1.5 font-display text-[clamp(20px,6vw,24px)] leading-8 [overflow-wrap:anywhere] text-bone-dim underline decoration-bone/20 underline-offset-4 hover:text-flame`}>{item[lang]}{'\u00a0'}↗</a>
                   </li>)}
                 </ol>
-                <Prose><p>{events[12].detail[lang]}</p></Prose>
+                <Prose className="max-w-[62ch]"><p>{events[12].detail[lang]}</p></Prose>
               </div>
             </div>
           </ChBody>
         </div>
       </div>
-      {/* the lamps of 27 November, lit in every city the chapter has just named: thousands of them,
-          and then, in the epilogue, the one the reader lights */}
-      <div className="relative z-[2] px-6 sm:px-[9vw]"><div className="mx-auto max-w-[1200px]"><MaaveerarLamps /></div></div>
       <ChapterEnd id="aube" />
     </section>
   )

@@ -66,8 +66,8 @@ void main() {
   float a = grain * vLit * uIntensity;
 
   if (uPaper > 0.5) {
-    // by daylight there is no beam to catch: only the faintest motes remain
-    gl_FragColor = vec4(vec3(0.25, 0.25, 0.25), grain * vLit * uIntensity * 0.16);
+    // by daylight there is no beam to catch: only the faintest motes remain, amber like the sheet's ink (grey read as dirt)
+    gl_FragColor = vec4(vec3(0.502, 0.345, 0.0), grain * vLit * uIntensity * 0.22);
   } else {
     gl_FragColor = vec4(col * a, a);
   }

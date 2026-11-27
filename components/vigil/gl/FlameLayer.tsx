@@ -121,9 +121,12 @@ void main() {
   soot *= smoothstep(0.38, 0.72, sootN) * 0.14 * uLit;
 
   if (uPaper > 0.5) {
-    // drawn on the sheet: warm ink, dense at the heart, open at the tongues,
-    // and the soot a grey smudge where the nib was lifted
-    vec3 ink = mix(vec3(0.361, 0.220, 0.086), vec3(0.612, 0.388, 0.114), core);
+    // printed on the sheet in the flag's yellow, tongues in flame red, an amber heart so it holds on white;
+    // the soot a grey smudge where the nib was lifted
+    vec3 ink = mix(ember, vec3(1.0, 0.831, 0.0), smoothstep(0.04, 0.50, body));
+    ink = mix(ink, vec3(0.502, 0.345, 0.0), smoothstep(0.55, 0.95, core) * 0.55);
+    // the light it throws is a yellow wash on the paper, not a red one
+    ink = mix(ink, vec3(1.0, 0.831, 0.0), halo * 0.45 / (pow(body, 1.35) * 0.7 + halo * 0.45 + 0.0001));
     ink = mix(ink, vec3(0.30, 0.26, 0.22), soot * 4.0);
     gl_FragColor = vec4(ink, (pow(body, 1.35) * 0.7 + halo * 0.45 + soot * 2.2) * uLit);
   } else {
@@ -268,11 +271,12 @@ export default function FlameLayer() {
   }, [paper, stillness])
 
   return (
+    // under the header (80), so a flame scrolled beneath it does not burn through; the letterbox bars, also 79, come later and cover it
     <canvas
       key={`${theme}-${stillness}`}
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[83] h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[79] h-full w-full"
     />
   )
 }

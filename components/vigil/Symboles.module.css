@@ -18,6 +18,9 @@
 
 .scene { position: relative; }
 
+/* by day the mat's rules are umber, like the sheet's own rim, not grey */
+:global(html[data-theme="paper"]) .frame { border-color: rgb(var(--c-shade) / 0.35); }
+
 /* the flag is cloth (gl/GlFlag draws it, moved by the air, over the picture):
    the flat picture steps aside only once the cloth is on screen. Not hidden
    from a screen reader: its alt is still the flag's name. */

@@ -5,6 +5,7 @@ import { useLang } from '@/context/LanguageContext'
 import { prologue } from '@/data/narrative'
 import { ambienceCopy, useAmbience } from '@/hooks/useAmbience'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { usePresence } from '@/hooks/usePresence'
 import { useScrub } from '@/hooks/useScrub'
 import { prefersReducedMotion, scrollBehavior } from '@/lib/motion'
 import { isOrdealAudioRunning } from '@/lib/ordealAudio'
@@ -18,6 +19,7 @@ const copy = {
 }
 
 export default function Prologue() {
+  const placeRef = usePresence<HTMLElement>('night', 0.6)
   const { lang } = useLang()
   const p = prologue[lang]
   const c = copy[lang]
@@ -58,7 +60,7 @@ export default function Prologue() {
   }
 
   return (
-    <section id="prologue" className={styles.opening} data-walk={walk}>
+    <section id="prologue" ref={placeRef} className={styles.opening} data-walk={walk}>
       <div ref={run} aria-hidden="true" className={styles.run} />
       <div ref={frame} onFocus={reveal} className={styles.frame}>
         {/* the homeland, drawn in lamps; the reader's scroll sends them out across the dark */}

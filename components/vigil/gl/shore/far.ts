@@ -213,8 +213,9 @@ const far: MakeShorePart = (three, ctx) => {
       const flash = ctx.uniforms.uFlash.value
       flash.set(0, 0, 0, 0)
       PLACES.forEach(([x, y, z], i) => { flash.x += x * weight[i]; flash.y += y * weight[i]; flash.z += z * weight[i] })
-      // the shells that land in sight light the place from where they land
+      // the shells that land in sight light the place from where they land; the shadows stay the fire's (uShade), and that light fills them
       const { blast } = ctx
+      ctx.uniforms.uShade.value.set(flash.x, flash.y, flash.z, 0).normalize().setW(flash.y / (flash.y + blast.y))
       flash.x += blast.x; flash.y += blast.y; flash.z += blast.z
       flash.multiplyScalar(1 / Math.hypot(flash.x, flash.y, flash.z))
       flash.w = on.value * knee(weight[0] + weight[1] + weight[2] + blast.w)

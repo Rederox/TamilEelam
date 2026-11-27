@@ -10,7 +10,9 @@ import { experience } from '@/data/experience'
 import { vigil } from '@/data/narrative'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useReveal } from '@/hooks/useReveal'
+import { usePresence } from '@/hooks/usePresence'
 import { useScrub } from '@/hooks/useScrub'
+import { rand, sfx } from '@/lib/sfx'
 import Air from './Air'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
@@ -52,6 +54,7 @@ const smooth = (t: number) => { const c = t < 0 ? 0 : t > 1 ? 1 : t; return c * 
 
 // A landmark — the homeland: a hand-drawn night atlas of Tamil Eelam.
 export default function ChPatrie() {
+  const placeRef = usePresence<HTMLElement>('land', 0.6)
   const { lang } = useLang()
   const v = vigil[lang]
   const ref = useReveal()
@@ -86,7 +89,11 @@ export default function ChPatrie() {
     const u = p * (ROUTE.length + 1)
     const i = Math.min(ROUTE.length, Math.floor(u)), f = u - i
     const at = Math.min(i, LAST)
-    if (i !== j.index) { j.index = i; j.held = false; setPlace(ROUTE[at]); setStep(i) }
+    if (i !== j.index) {
+      // the outline of the place reached is traced: a pencil, going forward only
+      if (i > j.index && i <= LAST) sfx('pencil', { from: rand(0.3, 8.5), length: 1.3, gain: 1.3, fadeOut: 0.5 })
+      j.index = i; j.held = false; setPlace(ROUTE[at]); setStep(i)
+    }
     // each stretch of scroll: stay with the place, then leave for the next
     const t = i < LAST ? smooth((f - 0.4) / 0.6) : 0
     const [ax, ay] = ROUTE_XY[at], [bx, by] = ROUTE_XY[Math.min(at + 1, LAST)]
@@ -110,7 +117,7 @@ export default function ChPatrie() {
   const area = areaOf(place)
 
   return (
-    <section id="patrie" className="relative bg-night-2">
+    <section id="patrie" ref={placeRef} className="relative bg-night-2">
       <ChapterOpen id="patrie" lede={v.patrieLede} />
       <div
         ref={ref as React.RefObject<HTMLDivElement>}

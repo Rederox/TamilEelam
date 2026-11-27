@@ -7,8 +7,8 @@
  * `distance`: from the top of the chapter it is a low, far wash, and it
  * opens out as the reader goes down to the water.
  *
- * The shells are real artillery, recorded at a demonstration, and only ever
- * heard from very far: their highs taken away by the distance, a weight
+ * The shells are recorded explosions, already distant, and only ever heard
+ * from farther still: their highs taken away by the distance, a weight
  * under them that a phone speaker cannot play but a body feels on
  * headphones, a long tail in the room, and the dunes sending it back once.
  * Never a close sound: the page is a vigil, not a reconstruction.
@@ -31,7 +31,7 @@ export const seaLayer: Layer = {
 }
 
 /** Where each shot starts in shells.mp3, in seconds. */
-const SHOTS = [0.85, 9.25, 12.85]
+const SHOTS = [1.85, 5.55, 8.9]
 
 /** One shot, far off. `echo` lets the dunes answer it once. */
 function shot(kit: Kit, out: AudioNode, buf: AudioBuffer, echo: boolean, scale = 1) {
@@ -53,10 +53,10 @@ function shot(kit: Kit, out: AudioNode, buf: AudioBuffer, echo: boolean, scale =
   damp.connect(pan)
   excerpt(kit, damp, buf, {
     from: SHOTS[Math.floor(Math.random() * SHOTS.length)],
-    length: 2.2,
+    length: 3,
     gain: 1.6 * near * scale,
     fadeIn: 0.005,
-    fadeOut: 1.2,
+    fadeOut: 1.6,
     // a slightly slower playback is a slightly larger gun, slightly farther
     rate: rand(0.78, 0.95),
     when: t,

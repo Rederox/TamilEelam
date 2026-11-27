@@ -43,6 +43,12 @@
   transform-origin: 51.6% 58.3%;
   animation: canopy 13s ease-in-out infinite alternate;
 }
+/* by daylight the trees are wood and leaf, not a black cut-out */
+:global(html[data-theme='paper']) .trees,
+:global(html[data-theme='paper']) .distant { color: rgb(var(--ch-clay-2)); }
+:global(html[data-theme='paper']) .fronds,
+:global(html[data-theme='paper']) .canopy { color: #3d4a22; }
+:global(html[data-theme='paper']) .distant { opacity: 0.8; }
 .trees:not([data-active='true']) *,
 .trees[data-still='true'] * { animation-play-state: paused; }
 

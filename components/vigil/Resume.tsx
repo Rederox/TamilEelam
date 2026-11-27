@@ -58,7 +58,7 @@ export default function Resume() {
 
   return (
     <div
-      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-[86] max-w-[min(20rem,calc(100vw-2.5rem))] border border-bone/20 bg-night/85 px-4 py-3.5 backdrop-blur-md transition-[opacity,transform] duration-[400ms] ease-vigil sm:right-7 ${
+      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-[86] max-w-[min(20rem,calc(100vw-2.5rem))] border border-bone/20 bg-night/95 px-4 py-3.5 transition-[opacity,transform] duration-[400ms] ease-vigil sm:right-7 ${
         leaving ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-100'
       }`}
     >
@@ -73,14 +73,14 @@ export default function Resume() {
             document.getElementById(at.id)?.scrollIntoView({ behavior: scrollBehavior() })
             dismiss()
           }}
-          className="min-h-[36px] border-b border-flame/50 font-mono text-[10px] uppercase tracking-[0.2em] text-flame transition-colors hover:border-flame"
+          className="min-h-11 border-b border-flame/50 font-mono text-[10px] uppercase tracking-[0.2em] text-flame transition-colors hover:border-flame"
         >
           {t('ui-resume')}
         </button>
         <button
           type="button"
           onClick={dismiss}
-          className="min-h-[36px] font-mono text-[10px] uppercase tracking-[0.2em] text-ash transition-colors hover:text-bone"
+          className="min-h-11 font-mono text-[10px] uppercase tracking-[0.2em] text-ash transition-colors hover:text-bone"
         >
           {t('ui-from-start')}
         </button>

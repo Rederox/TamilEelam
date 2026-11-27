@@ -2,6 +2,8 @@
   isolation: isolate;
   background-image: radial-gradient(ellipse at 85% 35%, rgb(var(--c-blood) / 0.09), transparent 55%);
 }
+/* on the rose wash of this chapter the sheet's amber measured 3.3–4.0:1; a darker one holds 4.5 for the mono labels */
+:global([data-theme='paper']) .chapter { --c-gold: 96 64 0; }
 
 .yearReveal {
   max-width: 100%;

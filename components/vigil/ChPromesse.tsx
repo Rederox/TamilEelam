@@ -6,7 +6,9 @@ import { events } from '@/data/events'
 import { experience } from '@/data/experience'
 import { vigil } from '@/data/narrative'
 import { useReveal } from '@/hooks/useReveal'
+import { usePresence } from '@/hooks/usePresence'
 import { useScrub } from '@/hooks/useScrub'
+import { rand, sfx } from '@/lib/sfx'
 import Air from './Air'
 import ChapterOpen from './ChapterOpen'
 import ChapterEnd from './ChapterEnd'
@@ -39,6 +41,7 @@ const Wood = ({ d, fill }: { d: string; fill: string }) => <><path d={d} fill={f
 
 // Chapter IV — the promise: Vaddukoddai 1976, a text written down, then a vote.
 export default function ChPromesse() {
+  const placeRef = usePresence<HTMLElement>('hall', 1)
   const { lang, t } = useLang()
   const v = vigil[lang]
   const ref = useReveal()
@@ -57,10 +60,18 @@ export default function ChPromesse() {
   })
   // the same scroll, for the box as a thing in the room (gl/GlBallot), which CSS cannot move
   const cast = useRef(1)
-  const vote = useScrub<HTMLDivElement>({ pinned: true, onChange: (p) => { cast.current = p } })
+  const vote = useScrub<HTMLDivElement>({
+    pinned: true,
+    onChange: (p) => {
+      // a slip is let go at three quarters of its own stretch (Promesse.module.css, --in): heard going in, never coming back out
+      const was = cast.current
+      if (p > was) SLIPS.forEach(([x, , , at, span]) => { const drop = at + span * 0.75; if (was < drop && p >= drop) sfx('page', { gain: 1.3, rate: rand(0.8, 1), pan: x * 0.3 }) })
+      cast.current = p
+    },
+  })
 
   return (
-    <section id="promesse" suppressHydrationWarning className={`relative bg-night ${s.room}`}>
+    <section id="promesse" ref={placeRef} suppressHydrationWarning className={`relative bg-night ${s.room}`}>
       {/* the same grains as the archive, by day: dust in the light of a window */}
       <Air kind="motes" intensity={0.62} warmth={0.35} />
       <div className="relative z-[2]">

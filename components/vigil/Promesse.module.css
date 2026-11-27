@@ -14,7 +14,9 @@
 }
 :global([data-theme='paper']) .sheet:global(.resolution-sheet) {
   background: rgb(var(--c-night));
-  box-shadow: 0 22px 44px -30px rgb(var(--c-bone) / .45);
+  /* the head of the sheet is a thick rule: the flag's yellow, not amber, reads on white */
+  border-top-color: rgb(var(--flag-yellow));
+  box-shadow: 0 22px 44px -30px rgb(var(--c-shade) / .6);
 }
 .sheet > * { position: relative; }
 
@@ -90,6 +92,11 @@
 .room { --pin: max(5.5rem, calc(50svh - 235px)); }
 /* the vote is cast by the reader's scroll again: a screen and a third of it, not the two it once took */
 .poll { justify-self: center; width: min(100%, 300px); height: 135svh; }
+/* a tablet held upright has one column: at 300px the box stood small in an empty screen */
+@media (min-width: 640px) and (max-width: 1023.98px) and (min-height: 900px) {
+  .room { --pin: max(5.5rem, calc(50svh - 330px)); }
+  .poll { width: 420px; }
+}
 @media (prefers-reduced-motion: reduce) { .poll { height: auto; } }
 :global(html[data-reading='quiet']) .poll { height: auto; }
 /* nor on a screen too short to hold the box: it is simply there, voted in (the scroll still writes --p: this outranks it) */

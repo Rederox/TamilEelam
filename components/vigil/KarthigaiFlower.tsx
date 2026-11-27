@@ -315,7 +315,7 @@ export function KarthigaiSetting({ className }: { className?: string }) {
   const id = useId()
   const u = (name: string) => `url(#${id}-${name})`
   return (
-    <svg viewBox="-110 -30 560 520" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="-110 -30 560 520" className={`${className ?? ''} ${styles.thicket}`} aria-hidden="true" focusable="false">
       <defs>
         <filter id={`${id}-far`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
         <filter id={`${id}-mid`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6" /></filter>

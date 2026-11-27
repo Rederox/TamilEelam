@@ -164,10 +164,10 @@ void main() {
   float dying = 1.0 - 0.45 * smoothstep(0.4, 1.0, vLife);
   float a = (grain + halo) * vFade * uIntensity * dying;
 
-  // on paper an ember is not light but a mark: a speck of ash on the leaf,
-  // tight and faint — anything softer reads as a stain, not a cinder
-  vec3 ink  = vec3(0.271, 0.196, 0.129);
-  vec3 rust = vec3(0.478, 0.239, 0.129);
+  // on paper an ember is not light but a mark, tight and faint — anything softer reads as a stain;
+  // flame red while young, cooling to amber (dark brown read as grey specks on the cream)
+  vec3 ink  = vec3(0.502, 0.345, 0.0);
+  vec3 rust = vec3(0.839, 0.310, 0.200);
   vec3 pcol = mix(rust, ink, smoothstep(0.15, 0.85, vLife));
   float pa = pow(glow, 4.5) * vFade * uIntensity * 0.30;
 

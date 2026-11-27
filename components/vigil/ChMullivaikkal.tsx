@@ -28,8 +28,9 @@ const SHOT = [0, 2, 3, 4, 5, 6, 7, 9]
 /** What the reader hears in each scene, 0..1: the sea all the way through, drawn almost to nothing for the silence; the guns only under the shells. */
 const seaByScene = [0.5, 0.45, 0.8, 0.4, 0.4, 0.08, 0.4, 0.35, 0.4, 0.55]
 const shellsByScene = [0, 0.2, 1, 0.3, 0, 0, 0, 0, 0, 0]
-/** Reading height, as a share of the screen: the line the observer below watches. */
-const READ = 0.55
+/** Reading height, as a share of the screen: the line the observer below watches. On a phone the film takes the top
+    of the screen and the words are read under it: the line sits lower, or a passage is still the present one once it is under the picture. */
+const reading = () => (window.innerWidth < 1024 ? 0.72 : 0.55)
 const clamp = (n: number, max = 1) => (n < 0 ? 0 : n > max ? max : n)
 
 /** Every scene is real document content. A sticky sea accompanies it; scrolling never hides the text. */
@@ -51,7 +52,7 @@ export default function ChMullivaikkal() {
       if (!el) return
       const m = (measured.current ??= (() => {
         const top = el.getBoundingClientRect().top
-        return { reach: READ * window.innerHeight, height: el.offsetHeight, tops: Array.from(el.querySelectorAll('article[data-scene]'), (a) => a.getBoundingClientRect().top - top) }
+        return { reach: reading() * window.innerHeight, height: el.offsetHeight, tops: Array.from(el.querySelectorAll('article[data-scene]'), (a) => a.getBoundingClientRect().top - top) }
       })())
       // reading height can only ever cross this much of the sequence
       const lo = m.reach, hi = Math.max(lo + 1, m.height - window.innerHeight + m.reach)
@@ -94,7 +95,8 @@ export default function ChMullivaikkal() {
         setOrdeal(key, reduced ? 0 : index === 2 ? 0.85 : index === 6 || index === 7 ? 0.5 : 0.15)
         sync()
       }
-    }, { rootMargin: '-55% 0px -44% 0px', threshold: 0 })
+    // shortcut: the line is chosen once per mount, not again when a tablet is turned
+    }, { rootMargin: `-${Math.round(reading() * 100)}% 0px -${Math.round((1 - reading()) * 100) - 1}% 0px`, threshold: 0 })
     el.querySelectorAll('article[data-scene]').forEach((scene) => observer.observe(scene))
     const bounds = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting)
@@ -137,7 +139,7 @@ export default function ChMullivaikkal() {
           {passages.map((passage, i) => (
             <article key={i} id={`mv-scene-${i}`} data-scene={SHOT[i]} data-active={SHOT[i] === active} className="mv-passage relative grid min-h-[58svh] content-center py-12 lg:ml-[46%]">
               <p className="mb-6 flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ash"><span className="text-gold">{String(i + 1).padStart(2, '0')}<span className="text-ash"> / {passages.length}</span></span><span className="h-px w-8 bg-bone/25" />{labels[lang][SHOT[i]]}</p>
-              {SHOT[i] === 6 && <Weighed className="mb-6"><span className="reveal fig-n block font-display text-[clamp(62px,8vw,112px)] font-light leading-none tracking-[-0.04em] text-ember">{new Intl.NumberFormat(locale).format(40000)}</span><p className="reveal fig-l mt-3 text-base italic text-ash">{s.countSuffix}</p></Weighed>}
+              {SHOT[i] === 6 && <Weighed className="mb-6"><span className="reveal fig-n block font-display text-[clamp(62px,8vw,112px)] font-light leading-none tracking-[-0.04em] text-ember">{new Intl.NumberFormat(locale).format(40000)} –<span className="block">{new Intl.NumberFormat(locale).format(70000)}</span></span><p className="reveal fig-l mt-3 text-base italic text-ash">{s.countSuffix}</p></Weighed>}
               {/* the scene behind the text now shows the bowl; this one is for readers who have the scene switched off */}
               {SHOT[i] === 4 && reduced && <div className="mb-8 lg:hidden"><KanjiBowl size={150} /></div>}
               {/* what came just before, said first and smaller: the refuge, before the shells */}

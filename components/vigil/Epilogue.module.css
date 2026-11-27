@@ -63,6 +63,8 @@
 /* it stays under the pointer while it goes: the second click of a double
    click must land on it, not select a word of the message beneath */
 .room[data-lamp='held'] .button { opacity: 0; }
+/* on the sheet the one gesture is laid in flag yellow; amber outline on white read as a pale box */
+:global([data-theme='paper']) .room .button { background: rgb(var(--flag-yellow)); color: rgb(var(--c-bone)); }
 
 /* each line on its own beat, once the light has settled (delays count from
    the wick taking, a second after the gesture) */
