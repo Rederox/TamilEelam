@@ -1,14 +1,13 @@
 'use client'
 
 import Image from 'next/image'
+import LangSwitch from './LangSwitch'
 import { useLang } from '@/context/LanguageContext'
 import { useTheme } from '@/context/ThemeContext'
 import type { Lang } from '@/data/events'
 import { ambienceCopy, useAmbience } from '@/hooks/useAmbience'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { scrollBehavior } from '@/lib/motion'
-
-const LANGS: Lang[] = ['fr', 'en', 'ta']
 
 const THEME_LABEL: Record<Lang, { toPaper: string; toVigil: string }> = {
   fr: { toPaper: 'Lire sur papier ancien', toVigil: 'Revenir à la veillée' },
@@ -17,7 +16,7 @@ const THEME_LABEL: Record<Lang, { toPaper: string; toVigil: string }> = {
 }
 
 export default function SiteHeader() {
-  const { lang, setLang, t } = useLang()
+  const { lang, t } = useLang()
   const { theme, toggle } = useTheme()
   const paper = theme === 'paper'
   const sound = useAmbience()
@@ -76,17 +75,7 @@ export default function SiteHeader() {
 
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-bone/15" />
 
-        <div className="flex" role="group" aria-label={t('ui-language')}>
-          {LANGS.map((l) => (
-            <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} lang={l} className="group grid h-11 place-items-center px-0.5 sm:h-10">
-              <span className={`rounded-full px-2.5 py-1.5 font-mono text-[11px] leading-none tracking-[0.1em] transition-colors ${
-                lang === l ? (paper ? 'bg-[rgb(var(--flag-yellow))] text-bone' : 'bg-bone text-night') : 'text-ash group-hover:bg-bone/10 group-hover:text-bone'
-              }`}>
-                {l.toUpperCase()}
-              </span>
-            </button>
-          ))}
-        </div>
+        <LangSwitch size="h-11 sm:h-10" />
       </div>
     </header>
   )

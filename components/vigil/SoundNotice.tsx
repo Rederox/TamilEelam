@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '@/context/LanguageContext'
+import LangSwitch from './LangSwitch'
 import { useAmbience } from '@/hooks/useAmbience'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { isOrdealAudioRunning } from '@/lib/ordealAudio'
@@ -84,12 +85,15 @@ export default function SoundNotice() {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[420px] rounded-2xl border border-bone/15 bg-night-2 p-7 text-center shadow-[0_20px_80px_rgb(0_0_0/0.6)] sm:p-9"
       >
+        {/* the first thing a reader may need is their own language: the same three as the header's, here before anything is read */}
+        <LangSwitch className="mx-auto mb-7 w-fit rounded-full border border-bone/15 p-1" />
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mx-auto text-flame">
           <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
           <path d="M4 14h2.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-4ZM20 14h-2.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h.5a2 2 0 0 0 2-2v-4Z" />
         </svg>
         <p id="sound-notice-title" className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold">{c.title}</p>
-        <p id="sound-notice-text" className="lang-title mt-4 font-display text-[clamp(19px,2.2vw,23px)] font-light leading-[1.45] text-bone">{c.text}</p>
+        {/* Tamil words are long: a little smaller there, so that none has to be cut in two */}
+        <p id="sound-notice-text" className={`lang-title mt-4 font-display font-light leading-[1.45] text-bone ${lang === 'ta' ? 'text-[16px] sm:text-[18px]' : 'text-[clamp(19px,2.2vw,23px)]'}`}>{c.text}</p>
         <div className="mt-8 flex flex-col gap-2">
           <button
             ref={yes}
