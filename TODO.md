@@ -2,6 +2,16 @@
 
 État au 15 novembre 2026. Trois branches sur GitHub : `main` (inchangée), `film` (performances, sources, mise en scène de film), `immersion` (les douze scènes, construite sur `film`). Rien n'a été fusionné dans `main`.
 
+## Référencement (28 novembre 2026)
+
+Constat : le site répond bien et son texte est dans le HTML servi, mais rien ne le signalait à un moteur : ni `robots.txt`, ni plan du site, ni adresse canonique, ni image de partage, et la même page répondait aussi sur `tamil-eelam.vercel.app`. Le code corrige cela (`lib/site.ts`, `app/robots.ts`, `app/sitemap.ts`, `app/layout.tsx`, `next.config.js`, `app/opengraph-image.png`). Ce qui reste ne se fait pas dans le code :
+
+- [ ] **Search Console** : ajouter la propriété `https://www.tamileelam.fr/` (préfixe d'URL, méthode « balise HTML »), mettre la valeur dans `GOOGLE_SITE_VERIFICATION` sur Vercel, redéployer, valider. Puis soumettre `sitemap.xml` et demander l'indexation de l'accueil (Inspection de l'URL).
+- [ ] **Bing Webmaster Tools** : importer la propriété depuis Search Console (Bing alimente aussi DuckDuckGo, Ecosia et les réponses de ChatGPT).
+- [ ] **Des liens entrants** : un domaine de six semaines sans aucun lien n'est pas exploré en priorité. Le portfolio de l'auteur, le dépôt GitHub (champ « Website »), les profils sociaux, les associations de la diaspora.
+- [ ] **L'anglais et le tamoul n'ont pas d'adresse** : la langue se change dans la page, donc un moteur ne lit que le français. Les rendre trouvables demande `/en` et `/ta` rendus côté serveur, avec `hreflang`. À décider.
+- [ ] Après un changement de l'écran d'ouverture, refaire l'image de partage : `node scripts/share-card.cjs`.
+
 ## Texte du récit : formulations à trancher
 
 Aucune date ni aucun chiffre n'a été trouvé franchement faux. Ces sept formulations sont fragiles ; aucune n'a été réécrite.

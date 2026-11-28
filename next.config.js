@@ -8,6 +8,14 @@ const nextConfig = {
     // pre-sized in /public, so serve them as-is.
     unoptimized: true,
   },
+  // The Vercel alias serves the same page as the domain: one address for a reader and for a search engine.
+  // (previews have other hosts and are left alone)
+  redirects: async () => [{
+    source: '/:path*',
+    has: [{ type: 'host', value: 'tamil-eelam.vercel.app' }],
+    destination: 'https://www.tamileelam.fr/:path*',
+    permanent: true,
+  }],
   // every file under /fonts carries its release in its name (fetch-fonts.cjs)
   headers: async () => [{
     source: '/fonts/:file*',
