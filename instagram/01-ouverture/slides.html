@@ -1,0 +1,73 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+@font-face{font-family:Fraunces;font-style:normal;font-weight:300 400;src:url(../../public/fonts/fraunces-v38-normal-latin.woff2)}
+@font-face{font-family:Fraunces;font-style:italic;font-weight:300 400;src:url(../../public/fonts/fraunces-v38-italic-latin.woff2)}
+@font-face{font-family:Newsreader;font-style:normal;src:url(../../public/fonts/newsreader-v26-normal-latin.woff2)}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../public/fonts/newsreader-v26-italic-latin.woff2)}
+@font-face{font-family:Mono;src:url(../../public/fonts/jetbrains-mono-v24-normal-latin.woff2)}
+@font-face{font-family:Tamil;src:url(../../public/fonts/noto-serif-tamil-v31-normal-tamil.woff2)}
+*{margin:0;box-sizing:border-box}
+body{background:#000}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;background:#000;color:#fff;font-family:Newsreader,serif;padding:110px 104px}
+.s::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 40% 55%,rgb(255 212 0/.05),transparent 70%),radial-gradient(ellipse 60% 50% at 80% 40%,rgb(222 1 39/.06),transparent 70%);pointer-events:none}
+.whisper{font-family:Mono,monospace;font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:#ababab;display:flex;align-items:center;gap:22px}
+.whisper::before{content:"";width:52px;height:2px;background:#de0127}
+.title{font-family:Fraunces,serif;font-weight:300;line-height:1.08;letter-spacing:-.01em}
+.title em{display:block;color:#de0127;font-style:italic}
+.foot{position:absolute;left:104px;right:104px;bottom:96px;display:flex;justify-content:space-between;align-items:center;font-family:Mono,monospace;font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:#ababab;z-index:2}
+.foot b{color:#ffd400;font-weight:400}
+.ta{font-family:Tamil,serif;letter-spacing:0;text-transform:none;color:#ffd400;font-size:26px}
+.body{font-size:44px;line-height:1.5;color:#d7d7d7}
+.num{font-family:Mono,monospace;font-size:19px;letter-spacing:.2em;color:#ffd400}
+ol{list-style:none;padding:0;margin-top:70px}
+li{display:flex;gap:34px;align-items:baseline;padding:20px 0;border-top:1px solid rgb(255 255 255/.12);font-family:Fraunces,serif;font-weight:300;font-size:46px}
+li:last-child{border-bottom:1px solid rgb(255 255 255/.12)}
+li span{font-family:Mono,monospace;font-size:18px;letter-spacing:.18em;color:#828282;width:70px;flex:none}
+li.hot{color:#de0127;font-style:italic}
+</style></head><body>
+
+<!-- 1 · l'ouverture -->
+<section class="s" id="s1">
+  <img src=".map.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.18) translate(60px,40px);transform-origin:50% 25%">
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 38%,#000 70%)"></div>
+  <div style="position:absolute;left:104px;right:104px;top:760px;z-index:2">
+    <p class="whisper">Mémoire du peuple tamoul</p>
+    <h1 class="title" style="font-size:96px;margin-top:40px">D’une génération<br>à l’autre,<em>ne pas laisser le silence.</em></h1>
+  </div>
+  <div class="foot"><span class="ta">தமிழீழம்</span><span>Glisser →</span></div>
+</section>
+
+<!-- 2 · pourquoi -->
+<section class="s" id="s2">
+  <p class="whisper">Pourquoi</p>
+  <p class="body" style="margin-top:150px">Derrière l’histoire du génocide des Tamouls, il y a des vies.</p>
+  <p class="body" style="margin-top:44px">Des lieux habités, des liens brisés, des familles qui attendent encore.</p>
+  <p class="title" style="font-size:66px;margin-top:90px">Ce récit suit leur histoire, <em>de la terre à l’exil.</em></p>
+  <div class="foot"><span>Pour comprendre</span><span>Et transmettre</span></div>
+</section>
+
+<!-- 3 · le chemin -->
+<section class="s" id="s3">
+  <p class="whisper">Une histoire à traverser</p>
+  <ol>
+    <li><span>I</span>La terre des ancêtres</li>
+    <li><span>II</span>L’étau se referme</li>
+    <li><span>III</span>Le feu contre la mémoire</li>
+    <li><span>IV</span>La promesse de Vaddukoddai</li>
+    <li><span>V</span>Juillet noir</li>
+    <li class="hot"><span>VI</span>Mullivaikkal</li>
+    <li><span>VII</span>La patrie demeure</li>
+    <li><span>…</span>L’aube en diaspora</li>
+  </ol>
+  <div class="foot"><span>Chaque chiffre a sa source</span><span><b>ONU · OISL</b></span></div>
+</section>
+
+<!-- 4 · entrer -->
+<section class="s" id="s4" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <img src="../../public/logo.png" style="width:150px;height:150px;object-fit:contain;position:relative;z-index:2">
+  <p class="title" style="font-size:88px;margin-top:70px;position:relative;z-index:2">La Veillée</p>
+  <p class="body" style="margin-top:36px;font-style:italic;color:#ababab;position:relative;z-index:2">Une veillée numérique, à lire le soir,<br>casque sur les oreilles.</p>
+  <p style="margin-top:90px;font-family:Mono,monospace;font-size:34px;letter-spacing:.12em;color:#ffd400;position:relative;z-index:2">tamileelam.fr</p>
+  <p class="whisper" style="margin-top:26px;position:relative;z-index:2">Lien en bio</p>
+  <div class="foot" style="justify-content:center;gap:30px"><span>FR</span><span>·</span><span>EN</span><span>·</span><span class="ta" style="color:#ababab">தமிழ்</span></div>
+</section>
+</body></html>
