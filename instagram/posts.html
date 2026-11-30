@@ -1,0 +1,278 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<!-- Every Instagram visual after the opening post. Each <section> is one image; data-out is where render.cjs writes it.
+     Slides are 1080 × 1350 (4:5), stories and reels frames 1080 × 1920. Facts and wording come from /data. -->
+<style>
+@font-face{font-family:Fraunces;font-style:normal;font-weight:300 400;src:url(../public/fonts/fraunces-v38-normal-latin.woff2)}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:300 400;src:url(../public/fonts/fraunces-v38-normal-latin-ext.woff2);unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Fraunces;font-style:italic;font-weight:300 400;src:url(../public/fonts/fraunces-v38-italic-latin.woff2)}
+@font-face{font-family:Newsreader;font-style:normal;src:url(../public/fonts/newsreader-v26-normal-latin.woff2)}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../public/fonts/newsreader-v26-italic-latin.woff2)}
+@font-face{font-family:Mono;src:url(../public/fonts/jetbrains-mono-v24-normal-latin.woff2)}
+@font-face{font-family:Tamil;src:url(../public/fonts/noto-serif-tamil-v31-normal-tamil.woff2)}
+*{margin:0;box-sizing:border-box}
+body{background:#222;display:flex;flex-wrap:wrap;gap:20px;padding:20px}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;background:#000;color:#fff;font-family:Newsreader,serif;padding:110px 104px;flex:none}
+.s.story{height:1920px;padding:220px 96px}
+.s>*{position:relative;z-index:2}
+.s>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.s>.shade{position:absolute;inset:0;z-index:1}
+.glow::after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 70% 55% at 35% 60%,rgb(255 212 0/.05),transparent 70%),radial-gradient(ellipse 60% 50% at 85% 30%,rgb(222 1 39/.07),transparent 70%)}
+.whisper{font-family:Mono,monospace;font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:#b4b4b4;display:flex;align-items:center;gap:22px}
+.whisper::before{content:"";width:52px;height:2px;background:#de0127;flex:none}
+.title{font-family:Fraunces,serif;font-weight:300;line-height:1.06;letter-spacing:-.015em}
+.title em{display:block;color:#de0127;font-style:italic}
+.title em.gold{color:#ffd400}
+.body{font-size:44px;line-height:1.5;color:#dcdcdc}
+.body+.body{margin-top:40px}
+.big{font-family:Fraunces,serif;font-weight:300;line-height:.95;letter-spacing:-.03em;color:#de0127;white-space:nowrap}
+.src{font-family:Mono,monospace;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:#8c8c8c;line-height:1.7}
+.foot{position:absolute!important;left:104px;right:104px;bottom:96px;display:flex;justify-content:space-between;align-items:center;font-family:Mono,monospace;font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:#b4b4b4}
+.story .foot{left:96px;right:96px;bottom:250px}
+.foot b{color:#ffd400;font-weight:400}
+.ta{font-family:Tamil,serif;letter-spacing:0;text-transform:none}
+.foot .ta{color:#ffd400;font-size:26px}
+.at{position:absolute!important;left:104px;right:104px}
+.rule{height:1px;background:rgb(255 255 255/.14);margin:56px 0}
+.tl{list-style:none;padding:0;margin-top:56px}
+.tl li{display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:baseline;padding:24px 0;border-top:1px solid rgb(255 255 255/.12)}
+.tl li:last-child{border-bottom:1px solid rgb(255 255 255/.12)}
+.tl b{font-family:Fraunces,serif;font-weight:300;font-size:46px;color:#ffd400}
+.tl span{font-size:34px;color:#dcdcdc;line-height:1.35}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:34px 40px;margin-top:80px}
+.cities div{font-family:Fraunces,serif;font-style:italic;font-weight:300;font-size:52px;color:#ffd400;display:flex;align-items:center;gap:22px}
+.cities div::before{content:"";width:12px;height:30px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 75%,#fff 0 18%,#ffd400 40%,#de0127 100%);box-shadow:0 0 22px 6px rgb(255 212 0/.35);flex:none}
+.sticker{display:inline-flex;align-items:center;gap:18px;background:#fff;color:#000;border-radius:18px;padding:22px 34px;font-family:Mono,monospace;font-size:28px;letter-spacing:.06em}
+.sticker::before{content:"↗";font-size:30px}
+.tag{display:inline-block;font-family:Mono,monospace;font-size:22px;letter-spacing:.24em;text-transform:uppercase;color:#000;background:#ffd400;padding:12px 20px}
+</style></head><body>
+
+<!-- ============ shared last slide ============ -->
+<section class="s glow" data-out="assets/cta.png" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <img src="../public/logo.png" style="width:150px;height:150px;object-fit:contain">
+  <p class="title" style="font-size:88px;margin-top:70px">La Veillée</p>
+  <p class="body" style="margin-top:36px;font-style:italic;color:#ababab">Une veillée numérique, à lire le soir,<br>casque sur les oreilles.</p>
+  <p style="margin-top:90px;font-family:Mono,monospace;font-size:34px;letter-spacing:.12em;color:#ffd400">tamileelam.fr</p>
+  <p class="whisper" style="margin-top:26px">Lien en bio</p>
+  <div class="foot" style="justify-content:center;gap:30px"><span>FR</span><span>·</span><span>EN</span><span>·</span><span class="ta" style="color:#b4b4b4">தமிழ்</span></div>
+</section>
+
+<!-- ============ 02 · la terre ============ -->
+<section class="s" data-out="02-terre/terre-1.png">
+  <img class="bg" src="assets/terre.png" style="object-position:50% 100%">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.75) 30%,transparent 55%)"></div>
+  <p class="whisper">I · Antiquité — 1619</p>
+  <h1 class="title" style="font-size:100px;margin-top:40px">Avant les dates,<em class="gold">il y avait des vies.</em></h1>
+  <div class="foot"><span class="ta">தமிழீழம்</span><span>Glisser →</span></div>
+</section>
+<section class="s glow" data-out="02-terre/terre-2.png">
+  <p class="whisper">La terre des ancêtres</p>
+  <p class="title" style="font-size:78px;margin-top:190px">Une langue à la maison.</p>
+  <p class="title" style="font-size:78px;margin-top:40px">Un chemin familier.</p>
+  <p class="title" style="font-size:78px;margin-top:40px">Une terre que l’on appelait <em class="gold" style="display:inline;white-space:nowrap">la sienne.</em></p>
+  <div class="foot"><span>Le nord et l’est de l’île</span><span class="ta">ஈழம்</span></div>
+</section>
+<section class="s glow" data-out="02-terre/terre-3.png">
+  <p class="whisper">Un pouvoir tamoul distinct</p>
+  <p class="body" style="margin-top:80px">Le royaume de Jaffna s’affirme à partir du XIII<sup>e</sup> siècle. Nallur en est le centre royal. Ses monnaies et ses institutions en témoignent.</p>
+  <ul class="tl">
+    <li><b>XIII<sup>e</sup> s.</b><span>Le royaume de Jaffna, centre royal à Nallur</span></li>
+    <li><b>1619</b><span>Les Portugais conquièrent Jaffna</span></li>
+    <li><b>1796</b><span>Les Britanniques prennent les côtes</span></li>
+    <li><b>1948</b><span>Ceylan devient indépendant, le 4 février</span></li>
+  </ul>
+  <div class="foot"><span>Chaque date a sa source</span><span><b>tamileelam.fr</b></span></div>
+</section>
+<section class="s story" data-out="02-terre/terre-story.png">
+  <img class="bg" src="assets/terre-story.png" style="object-position:50% 100%">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.7) 28%,transparent 50%)"></div>
+  <span class="tag">Nouveau post</span>
+  <h1 class="title" style="font-size:104px;margin-top:60px">Avant les dates,<em class="gold">il y avait des vies.</em></h1>
+  <div class="foot" style="justify-content:center"><span class="sticker">tamileelam.fr</span></div>
+</section>
+
+<!-- ============ 03 · le feu, 1981 ============ -->
+<section class="s" data-out="03-feu/feu-1.png">
+  <img class="bg" src="assets/feu.png" style="transform:scale(1.25);transform-origin:50% 55%">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.85) 18%,transparent 40%,transparent 80%,rgb(0 0 0/.6))"></div>
+  <p class="whisper">31 mai — 1<sup>er</sup> juin 1981 · Jaffna</p>
+  <h1 class="title" style="font-size:100px;margin-top:40px">Le feu <em>contre la mémoire.</em></h1>
+  <div class="foot"><span class="ta">நூலகம்</span><span>Glisser →</span></div>
+</section>
+<section class="s glow" data-out="03-feu/feu-2.png">
+  <p class="whisper">1958 · 1977 · 1981</p>
+  <p class="body" style="margin-top:150px">Quand les lois ne suffisent pas, vient la violence organisée.</p>
+  <p class="title" style="font-size:80px;margin-top:90px">Brûler une bibliothèque, <em>c’est vouloir tuer une mémoire.</em></p>
+  <div class="foot"><span>Un geste que le monde entier comprend</span></div>
+</section>
+<section class="s glow" data-out="03-feu/feu-3.png">
+  <p class="whisper">La bibliothèque de Jaffna</p>
+  <p class="big" style="font-size:250px;margin-top:150px">97 000</p>
+  <p class="body" style="margin-top:50px">livres et manuscrits perdus dans la nuit du 31 mai au 1<sup>er</sup> juin 1981, dont des exemplaires uniques, jamais reconstitués.</p>
+  <div class="rule"></div>
+  <p class="src">Les sources varient : environ 97 000 (AISLS) ·<br>95 000 volumes (Commission internationale de juristes, 1983)</p>
+</section>
+<section class="s" data-out="03-feu/feu-4.png" style="padding:0">
+  <img src="assets/jaffna-library-2003.jpg" style="display:block;width:1080px;height:720px;object-fit:cover">
+  <div style="padding:70px 104px 0">
+    <p class="whisper">Archive · 2003</p>
+    <p class="body" style="margin-top:36px;font-size:40px">Reconstruite sur ses propres ruines, photographiée en 2003 : l’échafaudage encore debout vingt-deux ans après l’incendie.</p>
+  </div>
+  <div class="foot"><span style="letter-spacing:.08em;font-size:16px">Photo : Dooom, 2003 · retouche Mfield · domaine public, Wikimedia Commons</span></div>
+</section>
+<section class="s story" data-out="03-feu/feu-story.png">
+  <img class="bg" src="assets/feu-story.png" style="transform:scale(1.15) translateY(260px);transform-origin:50% 40%">
+  <div class="shade" style="background:linear-gradient(#000 0,#000 24%,transparent 40%)"></div>
+  <span class="tag">Nouveau post</span>
+  <h1 class="title" style="font-size:104px;margin-top:60px">Le feu <em>contre la mémoire.</em></h1>
+  <div class="foot" style="justify-content:center"><span class="sticker">tamileelam.fr</span></div>
+</section>
+
+<!-- ============ 04 · juillet noir, 1983 ============ -->
+<section class="s" data-out="04-juillet/juillet-1.png" style="background:linear-gradient(#2a0308,#000 62%)">
+  <p class="whisper">La semaine où tout bascule</p>
+  <p class="big" style="font-size:330px;margin-top:70px">1983</p>
+  <h1 class="title" style="font-size:96px;margin-top:20px">Juillet <em style="display:inline">noir.</em></h1>
+  <img src="assets/juillet-band.png" class="at" style="left:0;right:0;bottom:0;width:1080px;height:362px;object-fit:cover">
+  <div class="foot" style="bottom:40px"><span class="ta">கறுப்பு ஜூலை</span><span>Glisser →</span></div>
+</section>
+<section class="s glow" data-out="04-juillet/juillet-2.png">
+  <p class="whisper">À partir du 24 juillet</p>
+  <p class="body" style="margin-top:130px">Les attaques anti-tamoules s’étendent de Colombo à d’autres villes.</p>
+  <p class="body">Des maisons et des commerces sont ciblés en raison de l’identité de leurs occupants.</p>
+  <p class="title" style="font-size:76px;margin-top:80px">Une maison <em>devient un lieu à fuir.</em></p>
+</section>
+<section class="s glow" data-out="04-juillet/juillet-3.png">
+  <p class="whisper">Le bilan</p>
+  <p class="big" style="font-size:250px;margin-top:150px">≈ 3 000</p>
+  <p class="body" style="margin-top:50px">morts tamouls selon l’estimation haute. Les bilans varient de plusieurs centaines à environ 3 000.</p>
+  <div class="rule"></div>
+  <p class="src">Estimation haute citée par l’OISL<br>(Bureau du Haut-Commissaire de l’ONU aux droits de l’homme)</p>
+</section>
+<section class="s glow" data-out="04-juillet/juillet-4.png">
+  <p class="whisper">Après le pogrom</p>
+  <p class="title" style="font-size:92px;margin-top:240px">Ce que l’exil emporte <em>tient dans une valise.</em></p>
+  <p class="body" style="margin-top:70px">Ces journées accélèrent l’exode et la guerre.</p>
+</section>
+<section class="s story" data-out="04-juillet/juillet-story.png" style="background:linear-gradient(#2a0308,#000 60%)">
+  <span class="tag">Nouveau post</span>
+  <p class="big" style="font-size:330px;margin-top:150px">1983</p>
+  <h1 class="title" style="font-size:110px;margin-top:20px">Juillet <em style="display:inline">noir.</em></h1>
+  <img src="assets/juillet-band.png" class="at" style="left:0;right:0;bottom:520px;width:1080px;height:362px;object-fit:cover">
+  <div class="foot" style="justify-content:center"><span class="sticker">tamileelam.fr</span></div>
+</section>
+
+<!-- ============ 05 · 18 mai, Mullivaikkal ============ -->
+<section class="s" data-out="05-mullivaikkal/mullivaikkal-1.png">
+  <img class="bg" src="assets/camp.png" style="transform:scale(1.3);transform-origin:50% 75%;filter:brightness(1.9) contrast(1.1) saturate(1.2)">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.6) 20%,transparent 40%,transparent 80%,rgb(0 0 0/.75))"></div>
+  <p class="whisper">Mai 2009</p>
+  <h1 class="title" style="font-size:110px;margin-top:40px">Mullivaikkal<em style="font-size:76px;margin-top:14px">entre la lagune et la mer.</em></h1>
+  <div class="foot"><span class="ta">முள்ளிவாய்க்கால்</span><span>Glisser →</span></div>
+</section>
+<section class="s glow" data-out="05-mullivaikkal/mullivaikkal-2.png">
+  <p class="whisper">La fin de la guerre</p>
+  <p class="body" style="margin-top:130px">L’espace se réduit à une bande côtière. La lagune d’un côté. La mer de l’autre.</p>
+  <p class="big" style="font-size:200px;margin-top:90px;color:#ffd400">300 000</p>
+  <p class="body" style="margin-top:30px">civils environ y sont pris au piège. Des familles cherchent refuge dans les zones déclarées sans tirs.</p>
+</section>
+<section class="s glow" data-out="05-mullivaikkal/mullivaikkal-3.png">
+  <p class="whisper">Les zones sans tirs</p>
+  <p class="title" style="font-size:84px;margin-top:200px">Les zones déclarées sans tirs <em>sont bombardées.</em></p>
+  <p class="body" style="margin-top:70px">Des hôpitaux sont touchés à plusieurs reprises. Les blessés ont de moins en moins d’endroits où être soignés.</p>
+</section>
+<section class="s glow" data-out="05-mullivaikkal/mullivaikkal-4.png">
+  <p class="whisper">Ce que l’on sait</p>
+  <p class="big" style="font-size:190px;margin-top:140px">40 000 —<br>70 000</p>
+  <p class="body" style="margin-top:50px">morts civils dans les derniers mois de la guerre. Des estimations, pas un bilan définitif.</p>
+  <div class="rule"></div>
+  <p class="src">ONU · Panel d’experts, 2011 · § 137 : jusqu’à 40 000<br>ONU · Examen interne, 2012 : plus de 70 000 personnes manquantes</p>
+</section>
+<section class="s" data-out="05-mullivaikkal/mullivaikkal-5.png">
+  <img class="bg" src="assets/kanji.png" style="transform:scale(1.2);transform-origin:40% 45%">
+  <div class="shade" style="background:linear-gradient(transparent 50%,rgb(0 0 0/.85) 72%,#000)"></div>
+  <div class="at" style="bottom:110px">
+    <p class="whisper">Le kanji</p>
+    <p class="title" style="font-size:74px;margin-top:34px">Chaque 18 mai, des familles <em class="gold">partagent à nouveau le kanji.</em></p>
+    <p class="body" style="margin-top:30px;font-size:38px;color:#b4b4b4;font-style:italic">Le même goût. La même mémoire.</p>
+  </div>
+</section>
+<section class="s story" data-out="05-mullivaikkal/mullivaikkal-story.png">
+  <img class="bg" src="assets/kanji-story.png" style="transform:scale(1.1);transform-origin:40% 45%">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.6) 20%,transparent 38%,transparent 62%,#000 90%)"></div>
+  <span class="tag">18 mai</span>
+  <h1 class="title" style="font-size:110px;margin-top:60px">Mullivaikkal<em style="font-size:76px;margin-top:14px" class="gold">Pour qu’aucun d’eux ne soit oublié.</em></h1>
+  <div class="foot" style="justify-content:center"><span class="sticker">tamileelam.fr</span></div>
+</section>
+
+<!-- ============ 06 · la diaspora ============ -->
+<section class="s" data-out="06-diaspora/diaspora-1.png">
+  <img class="bg" src="assets/map.png" style="opacity:.55;transform:scale(1.05) translate(120px,-40px)">
+  <div class="shade" style="background:linear-gradient(transparent 30%,#000 62%)"></div>
+  <div class="at" style="top:640px">
+    <p class="whisper">1983 — demain</p>
+    <h1 class="title" style="font-size:104px;margin-top:40px">Le pays <em class="gold">voyage avec nous.</em></h1>
+  </div>
+  <div class="foot"><span class="ta">தாயகம்</span><span>Glisser →</span></div>
+</section>
+<section class="s glow" data-out="06-diaspora/diaspora-2.png">
+  <p class="whisper">L’aube en diaspora</p>
+  <p class="body" style="margin-top:60px">De Toronto à Paris, de Londres à Sydney, la langue et les gestes de mémoire traversent les générations.</p>
+  <div class="cities">
+    <div>Toronto</div><div>Londres</div><div>Paris</div><div>Zurich</div><div>Oslo</div><div>Sydney</div><div>Chennai</div><div>Berlin</div>
+  </div>
+  <div class="foot"><span>Une langue apprise à un enfant</span><span><b>Une lumière le 18 mai</b></span></div>
+</section>
+<section class="s glow" data-out="06-diaspora/diaspora-3.png">
+  <p class="whisper">La mémoire demande des comptes</p>
+  <p class="title" style="font-size:96px;margin-top:140px">Et la <em style="display:inline">justice ?</em></p>
+  <p class="body" style="margin-top:60px">Rapports OISL de l’ONU, résolutions du Conseil des droits de l’homme, reconnaissances officielles par le Canada et d’autres : la quête continue, portée par les survivants et leurs enfants.</p>
+  <p class="body" style="color:#fff">Aucun tribunal n’a encore jugé les responsables.</p>
+</section>
+<section class="s glow" data-out="06-diaspora/diaspora-4.png" style="display:flex;flex-direction:column;justify-content:center">
+  <p class="title" style="font-size:96px">Se souvenir n’est pas un acte du passé. <em class="gold">C’est un acte du futur.</em></p>
+  <p class="body" style="margin-top:60px;font-style:italic;color:#ababab">Des générations qui ont survécu à celles qui viennent.</p>
+</section>
+<section class="s story" data-out="06-diaspora/diaspora-story.png">
+  <img class="bg" src="assets/map.png" style="opacity:.6;height:1350px;top:200px;transform:scale(1.1)">
+  <div class="shade" style="background:linear-gradient(#000 0,transparent 18%,transparent 55%,#000 75%)"></div>
+  <span class="tag">Nouveau post</span>
+  <div class="at" style="left:96px;right:96px;top:1080px">
+    <h1 class="title" style="font-size:110px">Le pays <em class="gold">voyage avec nous.</em></h1>
+  </div>
+  <div class="foot" style="justify-content:center"><span class="sticker">tamileelam.fr</span></div>
+</section>
+
+<!-- ============ reel · 18 mai (frames, assembled by reel.sh) ============ -->
+<section class="s story" data-out="reel-18mai/frames/1.png">
+  <img class="bg" src="assets/camp-story.png" style="transform:scale(1.2);transform-origin:50% 70%;filter:brightness(1.9) contrast(1.1) saturate(1.2)">
+  <div class="shade" style="background:linear-gradient(#000 0,rgb(0 0 0/.6) 22%,transparent 40%)"></div>
+  <p class="whisper">Mai 2009</p>
+  <h1 class="title" style="font-size:120px;margin-top:40px">Mullivaikkal<em style="font-size:80px;margin-top:14px">entre la lagune et la mer.</em></h1>
+</section>
+<section class="s story glow" data-out="reel-18mai/frames/2.png" style="display:flex;flex-direction:column;justify-content:center">
+  <p class="big" style="font-size:230px;color:#ffd400">300 000</p>
+  <p class="body" style="margin-top:40px;font-size:52px">civils environ, pris au piège sur une bande côtière.</p>
+  <p class="title" style="font-size:84px;margin-top:80px">Les zones déclarées sans tirs <em>sont bombardées.</em></p>
+</section>
+<section class="s story glow" data-out="reel-18mai/frames/3.png" style="display:flex;flex-direction:column;justify-content:center">
+  <p class="big" style="font-size:220px">40 000 —<br>70 000</p>
+  <p class="body" style="margin-top:50px;font-size:52px">morts civils dans les derniers mois de la guerre.</p>
+  <div class="rule"></div>
+  <p class="src" style="font-size:22px">ONU · Panel d’experts, 2011 · § 137<br>ONU · Examen interne, 2012</p>
+</section>
+<section class="s story" data-out="reel-18mai/frames/4.png">
+  <img class="bg" src="assets/kanji-story.png" style="transform:scale(1.1);transform-origin:40% 45%">
+  <div class="shade" style="background:linear-gradient(transparent 55%,rgb(0 0 0/.85) 72%,#000)"></div>
+  <div class="at" style="left:96px;right:96px;bottom:300px">
+    <p class="title" style="font-size:86px">Chaque 18 mai, des familles <em class="gold">partagent à nouveau le kanji.</em></p>
+    <p class="body" style="margin-top:34px;font-style:italic;color:#b4b4b4">Pour qu’aucun d’eux ne soit oublié.</p>
+  </div>
+</section>
+<section class="s story glow" data-out="reel-18mai/frames/5.png" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+  <img src="../public/logo.png" style="width:170px;height:170px;object-fit:contain">
+  <p class="title" style="font-size:100px;margin-top:70px">La Veillée</p>
+  <p style="margin-top:70px;font-family:Mono,monospace;font-size:40px;letter-spacing:.12em;color:#ffd400">tamileelam.fr</p>
+  <p class="whisper" style="margin-top:30px">Lien en bio</p>
+</section>
+
+</body></html>
